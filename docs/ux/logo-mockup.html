@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map logo concepts</title>
+<style>
+  :root {
+    --paper: #fbf8f1; --card: #fffdf8; --ink: #1d2721; --soft: #5b665f; --line: #e7e0d0;
+    --green: #1f8f3a; --green-deep: #17722e; --amber: #e3a32b;
+    --serif: "Noto Serif", Georgia, serif;
+    --sans: Roboto, system-ui, "Segoe UI", sans-serif;
+  }
+  body { margin: 0; background: #e8e3d8; font-family: var(--sans); color: var(--ink); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 16px 4px; }
+  h1 { font-family: var(--serif); margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0 0 6px; color: var(--soft); max-width: 62em; line-height: 1.5; }
+  .grid { max-width: 1240px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; }
+  .concept { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: 0 6px 16px rgba(20,32,26,.10); }
+  .concept h2 { font-size: 15px; margin: 0 0 4px; }
+  .concept .note { font-size: 13px; color: var(--soft); margin: 0 0 12px; line-height: 1.4; min-height: 5.6em; }
+  .big { width: 100%; aspect-ratio: 1; border-radius: 22%; overflow: hidden; display: block; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+  .sizes { display: flex; align-items: flex-end; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  .sizes figure { margin: 0; text-align: center; font-size: 11px; color: var(--soft); }
+  .sizes svg { display: block; margin: 0 auto 4px; }
+  .round { border-radius: 50%; overflow: hidden; }
+  .sq { border-radius: 22%; overflow: hidden; }
+  .home { margin-top: 14px; display: flex; align-items: center; gap: 10px; background: #f7f3ea; border-radius: 12px; padding: 10px 12px; }
+  .home.dark { background: #171a17; color: #ece8de; }
+  .home svg { border-radius: 9px; flex: none; }
+  .home b { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .was { max-width: 1240px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--soft); }
+  .was img { width: 64px; height: 64px; border-radius: 14px; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Map-style logo: D revisions</h1>
+  <p>Concept D, revised: shorter side streets, the books as cul-de-sacs off the base street, E2 (Y junction, blue route and location dot) with different route line widths and dash lengths. Shown at full size, as a round launcher icon, at favicon sizes and next to the wordmark on the site header.</p>
+</header>
+<div class="was"><img src="../../apps/mobile/assets/icon.png" alt="Current icon"> Current icon, for comparison.</div>
+
+<!-- Shared geometry, 100 x 100 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- The library outline as one set of streets -->
+    <path id="roads" d="M4 36 L14 31 L50 13 L86 31 L96 36 M22 27 V60 M78 27 V60 M2 60 H98 M50 60 V102" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>
+    <!-- Background minor streets -->
+    <path id="minor" d="M0 20 H100 M0 80 H100 M32 60 V100 M68 60 V100 M14 0 V30 M86 0 V30 M0 46 H22 M78 46 H100 M10 60 V100 M90 60 V100" fill="none"/>
+    <!-- Books as blocks -->
+    <g id="books">
+      <rect x="27.5" y="33" width="6.5" height="22" rx="1.2"/>
+      <rect x="36.5" y="34" width="6.5" height="21" rx="1.2" transform="rotate(-6 39.75 55)"/>
+      <rect x="46.5" y="27" width="7" height="28" rx="1.2"/>
+      <rect x="56" y="38" width="6.5" height="17" rx="1.2"/>
+      <rect x="65" y="33" width="7.5" height="22" rx="1.2"/>
+    </g>
+    <path id="pin" d="M50 16 C46 11.5 44.2 9.2 44.2 7 A5.8 5.8 0 1 1 55.8 7 C55.8 9.2 54 11.5 50 16Z"/>
+
+    <!-- A: street map -->
+    <symbol id="A" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#f3efe3"/>
+      <path d="M0 70 C14 66 22 74 26 82 C30 92 24 100 24 100 H0Z" fill="#cfe6c3"/>
+      <path d="M100 66 C88 70 82 80 80 100 H100Z" fill="#b9d9ea"/>
+      <use href="#minor" stroke="#e1dbcc" stroke-width="2.2"/>
+      <use href="#roads" stroke="#1f8f3a" stroke-width="9.5"/>
+      <use href="#roads" stroke="#ffffff" stroke-width="5.5"/>
+      <use href="#books" fill="#1f8f3a"/>
+      <use href="#pin" fill="#e3a32b" stroke="#fff" stroke-width="1.6"/>
+      <circle cx="50" cy="7" r="2.1" fill="#fff"/>
+    </symbol>
+
+    <!-- B: green tile, walking route -->
+    <symbol id="B" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#1f8f3a"/>
+      <use href="#minor" stroke="#2a9c46" stroke-width="2.4"/>
+      <use href="#roads" stroke="#17722e" stroke-width="9.5"/>
+      <use href="#roads" stroke="#fffdf8" stroke-width="6"/>
+      <use href="#books" fill="#bfe6c9"/>
+      <path d="M50 100 V64" stroke="#e3a32b" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5"/>
+      <circle cx="50" cy="60" r="4" fill="#e3a32b" stroke="#fffdf8" stroke-width="1.8"/>
+      <circle cx="50" cy="7" r="4.6" fill="#fffdf8"/>
+    </symbol>
+
+    <!-- C: transit map -->
+    <symbol id="C" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#f7f4ec"/>
+      <path d="M8 34 L14 31 L50 13 L86 31 L92 34 M22 27 V60 M78 27 V60 M10 60 H90 M50 60 V94" fill="none" stroke="#1f8f3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <g stroke-width="5" stroke-linecap="round">
+        <path d="M31 36 V54" stroke="#1f8f3a"/>
+        <path d="M39 37 L41 54" stroke="#e3a32b"/>
+        <path d="M50 30 V54" stroke="#2a7f8c"/>
+        <path d="M59 41 V54" stroke="#6b5a32"/>
+        <path d="M68.5 36 V54" stroke="#1f8f3a"/>
+      </g>
+      <g fill="#fff" stroke="#1d2721" stroke-width="2">
+        <circle cx="22" cy="60" r="3.6"/><circle cx="78" cy="60" r="3.6"/>
+        <circle cx="50" cy="94" r="3.6"/>
+        <rect x="44" y="9" width="12" height="7.5" rx="3.75"/>
+      </g>
+    </symbol>
+
+    <!-- D: one-colour hollow roads -->
+    <symbol id="D" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#roads" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#books" fill="#1f8f3a"/>
+      <circle cx="50" cy="7" r="5" fill="#1f8f3a"/>
+    </symbol>
+
+    <!-- D revisions: shorter side streets, books as cul-de-sacs off the base street -->
+    <path id="roads2" d="M9 33.5 L14 31 L50 13 L86 31 L91 33.5 M22 27 V60 M78 27 V60 M13 60 H87 M50 60 V102" fill="none" stroke-linejoin="round"/>
+    <path id="culs" d="M32.5 60 V34 M41 60 L42.5 44 M50 60 V30 M59 60 V42 M67.5 60 V36" fill="none"/>
+    <g id="bulbs"><circle cx="32.5" cy="34" r="1"/><circle cx="42.5" cy="44" r="1"/><circle cx="50" cy="30" r="1"/><circle cx="59" cy="42" r="1"/><circle cx="67.5" cy="36" r="1"/></g>
+    <symbol id="Dbase" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads2" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs" stroke="#1f8f3a" stroke-width="5.5"/>
+      <use href="#bulbs" stroke="#1f8f3a" stroke-width="8"/>
+      <use href="#roads2" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs" stroke="#fffdf8" stroke-width="1.8"/>
+      <use href="#bulbs" fill="#fffdf8" stroke="#fffdf8" stroke-width="3.4"/>
+    </symbol>
+    <!-- D4/D5: rounded dead ends, roundabout the roof streets run into -->
+    <path id="roads3" d="M9 33.2 L14 31 L42.69 18.25 M57.31 18.25 L86 31 L91 33.2 M22 27 V60 M78 27 V60 M13 60 H87 M50 60 V102" fill="none" stroke-linejoin="round"/>
+    <path id="culs3" d="M32.5 60 V35 M41 60 L42.5 44 M50 60 V35 M59 60 V42 M67.5 60 V37" fill="none" stroke-linecap="round"/>
+    <circle id="ring" cx="50" cy="15" r="8"/>
+    <path id="arm" d="M50 7 V-2" fill="none"/>
+    <symbol id="D4" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads3" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs3" stroke="#1f8f3a" stroke-width="7"/>
+      <use href="#ring" fill="#1f8f3a" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#roads3" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs3" stroke="#fffdf8" stroke-width="2.6"/>
+      <use href="#ring" fill="none" stroke="#fffdf8" stroke-width="3.6"/>
+    </symbol>
+    <symbol id="D5" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads3" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#arm" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs3" stroke="#1f8f3a" stroke-width="7"/>
+      <use href="#ring" fill="#1f8f3a" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#roads3" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#arm" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs3" stroke="#fffdf8" stroke-width="2.6"/>
+      <use href="#ring" fill="none" stroke="#fffdf8" stroke-width="3.6"/>
+    </symbol>
+    <!-- D6: the roof is one street bending round the peak; D7: a Y junction with a street off the top -->
+    <path id="roofElbow" d="M9 33.5 L14 31 L40 18 Q50 13 60 18 L86 31 L91 33.5" fill="none" stroke-linejoin="round"/>
+    <path id="roofY" d="M9 33.5 L14 31 L50 13 L86 31 L91 33.5 M50 13 V-2" fill="none" stroke-linejoin="round"/>
+    <path id="frame" d="M22 27 V60 M78 27 V60 M13 60 H87 M50 60 V102" fill="none"/>
+    <symbol id="D6" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roofElbow" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#frame" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs3" stroke="#1f8f3a" stroke-width="7"/>
+      <use href="#roofElbow" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#frame" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs3" stroke="#fffdf8" stroke-width="2.6"/>
+    </symbol>
+    <symbol id="D7" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roofY" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#frame" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs3" stroke="#1f8f3a" stroke-width="7"/>
+      <use href="#roofY" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#frame" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs3" stroke="#fffdf8" stroke-width="2.6"/>
+    </symbol>
+    <!-- E: blue dashed route along the box and post, blue location dot -->
+    <path id="routeY" d="M50 102 V60 H22 V27 L50 13 L78 27 V60 H50" fill="none" stroke-linejoin="round"/>
+    <path id="routeR" d="M50 102 V60 H22 V27.4 L42.69 18.25 A8 8 0 1 1 57.31 18.25 L78 27.4 V60 H50" fill="none" stroke-linejoin="round"/>
+    <g id="locdot">
+      <circle r="9.5" fill="#1a73e8" fill-opacity="0.22"/>
+      <circle r="5.6" fill="#ffffff"/>
+      <circle r="3.9" fill="#1a73e8"/>
+    </g>
+    <symbol id="E1" viewBox="0 0 100 100">
+      <use href="#D7"/>
+      <use href="#routeY" stroke="#1a73e8" stroke-width="2.2" stroke-dasharray="3 2.6"/>
+    </symbol>
+    <symbol id="E2" viewBox="0 0 100 100">
+      <use href="#E1"/>
+      <use href="#locdot" x="50" y="13"/>
+    </symbol>
+    <symbol id="E3" viewBox="0 0 100 100">
+      <use href="#D5"/>
+      <use href="#routeR" stroke="#1a73e8" stroke-width="2.2" stroke-dasharray="3 2.6"/>
+    </symbol>
+    <symbol id="E4" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads3" stroke="#1f8f3a" stroke-width="10"/>
+      <path d="M42.69 18.25 L50 15 L57.31 18.25 M50 15 V-2" fill="none" stroke="#1f8f3a" stroke-width="10" stroke-linejoin="round"/>
+      <use href="#culs3" stroke="#1f8f3a" stroke-width="7"/>
+      <use href="#roads3" stroke="#fffdf8" stroke-width="3.6"/>
+      <path d="M42.69 18.25 L50 15 L57.31 18.25 M50 15 V-2" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linejoin="round"/>
+      <use href="#culs3" stroke="#fffdf8" stroke-width="2.6"/>
+      <path d="M50 102 V60 H22 V27.4 L50 15 L78 27.4 V60 H50" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-dasharray="3 2.6" stroke-linejoin="round"/>
+      <use href="#locdot" x="50" y="15"/>
+    </symbol>
+    <!-- D1: nothing on top -->
+    <symbol id="D1" viewBox="0 0 100 100"><use href="#Dbase"/></symbol>
+    <!-- D2: a street carries on up from the apex -->
+    <symbol id="D2" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#fffdf8"/>
+      <use href="#roads2" stroke="#1f8f3a" stroke-width="10"/>
+      <path d="M50 13 V-2" stroke="#1f8f3a" stroke-width="10"/>
+      <use href="#culs" stroke="#1f8f3a" stroke-width="5.5"/>
+      <use href="#bulbs" stroke="#1f8f3a" stroke-width="8"/>
+      <use href="#roads2" stroke="#fffdf8" stroke-width="3.6"/>
+      <path d="M50 13 V-2" stroke="#fffdf8" stroke-width="3.6"/>
+      <use href="#culs" stroke="#fffdf8" stroke-width="1.8"/>
+      <use href="#bulbs" fill="#fffdf8" stroke="#fffdf8" stroke-width="3.4"/>
+    </symbol>
+    <!-- D3: a roundabout at the apex -->
+    <symbol id="D3" viewBox="0 0 100 100">
+      <use href="#Dbase"/>
+      <circle cx="50" cy="12" r="7.6" fill="#1f8f3a"/>
+      <circle cx="50" cy="12" r="5.8" fill="#fffdf8"/>
+      <circle cx="50" cy="12" r="3.2" fill="#1f8f3a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  // E2 with different route line widths and dash patterns: [id, width, dasharray, round caps]
+  const routeVariants = [
+    ['F1', 1.2, '2.5 2', false, 'Thin, short dashes'],
+    ['F2', 1.2, '4 3', false, 'Thin, long dashes'],
+    ['F3', 1.6, '2.5 2', false, 'Medium, short dashes'],
+    ['F4', 1.6, '4 3', false, 'Medium, long dashes'],
+    ['F5', 1.6, '6 3', false, 'Medium, extra-long dashes'],
+    ['F6', 1.4, '0.01 2.8', true, 'Small dots'],
+    ['F7', 2.0, '0.01 3.6', true, 'Larger dots'],
+    ['F8', 2.2, '3 2.6', false, 'E2 as before (for comparison)'],
+  ];
+  document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs>${
+    routeVariants.map(([id, w, dash, round]) => `
+      <symbol id="${id}" viewBox="0 0 100 100">
+        <use href="#D7"/>
+        <use href="#routeY" stroke="#1a73e8" stroke-width="${w}" stroke-dasharray="${dash}"${round ? ' stroke-linecap="round"' : ''}/>
+        <use href="#locdot" x="50" y="13"/>
+      </symbol>`).join('')
+  }</defs></svg>`);
+</script>
+<script>
+  const concepts = [
+    ['D4', 'D4 · Roundabout, two roads', 'Cul-de-sacs end in a plain rounded end. The roof streets run into a ring road around a green island, like a roundabout on a map.'],
+    ['D5', 'D5 · Roundabout, three roads', 'As D4, with a third street leaving the roundabout off the top edge, so it reads more clearly as a junction.'],
+  ];
+  const prev = [
+    ['D1', 'D1 · Cul-de-sacs, no top', 'Shorter side streets. Each book is a dead-end street off the base road, ending in a turning circle, at the old books’ heights (the second still leans). Nothing above the roof.'],
+    ['D2', 'D2 · Street off the top', 'As D1, with a street carrying on up from the roof’s peak and off the edge, matching the post at the bottom.'],
+    ['D3', 'D3 · Before', 'The previous round, for comparison.'],
+    ['D', 'D · Before', 'The previous version, for comparison.'],
+  ];
+  const old = [
+    ['A', 'A · Street map', 'The outline is white streets with green edges on a paper map, with a park and a bit of water. The finial becomes an amber map pin (the "not yet visited" colour). Most obviously a map, busiest at small sizes.'],
+    ['B', 'B · Walk to the library', 'Green tile with the streets in cream. An amber dotted walking route comes up the post road to the door. Stays close to the current brand green, strong as a launcher icon.'],
+    ['C', 'C · Transit map', 'Drawn like a train map: green lines, station stops at the corners and the finial as an interchange. The books are coloured lines. Playful, very clean small.'],
+    ['D', 'D · One-colour roads', 'Hollow, double-edged roads in a single green. Simplest: works in one colour, so it also suits Android 13 themed icons, the favicon and print.'],
+  ];
+  const use = (id, size, cls = '') =>
+    `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 100 100"><use href="#${id}"/></svg>`;
+  concepts.splice(0, concepts.length, ...routeVariants.map(([id, w, dash, round, label]) =>
+    [id, `${id} · ${label}`, `Route line ${w} wide (roads are 10), ${round ? 'round dots' : 'dashes ' + dash.replace(' ', ' on, ') + ' off'}.`]));
+  if (false) concepts.push(
+    ['E1', 'E1 · Y junction + route', 'D7 with a blue dashed navigation line running along the post, base, sides and roof.'],
+    ['E2', 'E2 · Y junction + route + location dot', 'E1 with a blue “you are here” location dot where the roads meet at the peak.'],
+    ['E3', 'E3 · Roundabout + route', 'D5 with the same route line, which goes round the roundabout.'],
+    ['E4', 'E4 · Location dot instead of roundabout', 'D5’s three roads meeting under a blue location dot instead of the roundabout, with the route line.'],
+    ['D5', 'D5 · Roundabout, three roads', 'For comparison.'],
+  );
+  if (false) concepts.push(
+    ['D6', 'D6 · Elbow', 'The roof is one street that bends round the peak with a smooth curve, like a road turning a corner on a map. Nothing else at the top.'],
+    ['D7', 'D7 · Y junction', 'The two roof streets meet at the peak and carry on as one street off the top edge.'],
+  );
+  document.getElementById('grid').innerHTML = concepts.map(([id, title, note]) => `
+    <section class="concept">
+      <h2>${title}</h2>
+      <p class="note">${note}</p>
+      <svg class="big" viewBox="0 0 100 100"><use href="#${id}"/></svg>
+      <div class="sizes">
+        <figure>${use(id, 72, 'round')}launcher</figure>
+        <figure>${use(id, 48, 'sq')}48 px</figure>
+        <figure>${use(id, 32, 'sq')}32 px</figure>
+        <figure>${use(id, 16)}16 px</figure>
+      </div>
+      <div class="home">${use(id, 36)}<b>Novel Route</b></div>
+      <div class="home dark">${use(id, 36)}<b>Novel Route</b></div>
+    </section>`).join('');
+</script>
+</body>
+</html>
