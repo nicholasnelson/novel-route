@@ -22,6 +22,7 @@ the track the feedback came through: Internal Test, Closed Test, Open Test or Pr
 | 2026-11-10 | Production access applied for (16 testers; Google says reviews usually take up to 7 days). |
 | 2026-11-11 | 1.4.0 (build 24): dark mode and shorter wording; released to internal testers; sent to Google for closed-testing review. Email to testers sent through the Google Group (1.3.0 and 1.4.0 changes, production access applied for, feedback still welcome). |
 | 2026-11-12 | Production access refused: Google says the app needs more testing. Closed test continues. Follow-up email to testers: stay in the group, use the app when out near libraries, log visits, and send feedback (with example questions to answer). |
+| 2026-11-25 | 1.5.0 (build 25): plainer visit wording, "You were the last to see it", usage statistics (Data safety form updated); released to internal testers and sent for review. |
 
 ## Feedback and changes
 
@@ -42,7 +43,7 @@ Newest last. "Build" is the first build with the change.
 | 2026-11-10 | Closed Test | "Pick on map" in the planner was found late but is what they wanted; they drive between libraries rather than walk ("travel" rather than "walk"?), and want walks to end at the last library. | "Finish: Where I started / Last library" added to the pick-on-map card (it was only in the list). Driving and wording: waiting to see if other testers ask. | 20 |
 | 2026-11-10 | Closed Test | Enjoyed seeing every visited library in their area on the planner's map, where markers aren't grouped as they are on the main map. | Groups on the main map show how many you've visited (the ring is green for that share, amber for the rest), and markers only group where they would overlap, up to street level. | 20 |
 | 2026-11-10 | Closed Test | Often visits libraries that no longer exist; would like to see when another user last visited one. | Shared visits: marking a visit anonymously reports that the library was seen that day (on by default, explained first, can be turned off), and "Not there?" reports the opposite. Each library's drawer shows when another reader last saw it, or reported it not there. | 20 |
-| 2026-11-23 | Closed Test | Used it on holiday on the NSW South Coast: "the app was so good". Saw "last seen by a reader" on one library one day, then not again; couldn't work out how to update the app; thought there was a profile because they believed another reader's name was shown. Asked for an "Add a new library" button (photo and address, passed on to Street Library), instead of messaging Street Library with them. | The last-seen line no longer disappears after your own visit: it says "You were the last to see it, 3 days ago". "Last seen by a reader" became "Someone else saw it", so it can't be read as a name (the app has no names or profiles). "Add a missing library" is already built on a branch held back from release. | (1.5.0) |
+| 2026-11-23 | Closed Test | Used it on holiday on the NSW South Coast: "the app was so good". Saw "last seen by a reader" on one library one day, then not again; couldn't work out how to update the app; thought there was a profile because they believed another reader's name was shown. Asked for an "Add a new library" button (photo and address, passed on to Street Library), instead of messaging Street Library with them. | The last-seen line no longer disappears after your own visit: it says "You were the last to see it, 3 days ago". "Last seen by a reader" became "Someone else saw it", so it can't be read as a name (the app has no names or profiles). "Add a missing library" is already built on a branch held back from release. | 25 |
 
 ## Other changes during testing
 
@@ -50,7 +51,7 @@ Not from tester feedback, but worth mentioning as work done during the test.
 
 | Date | Change | Why | Build |
 |---|---|---|---|
-| 2026-11-24 | Usage statistics: which features and screens are used, and daily return counts worked out on the phone; no ID, location or library; explained by a card first and can be turned off in My visits (privacy policy updated). | To see which features testers and readers actually use, instead of guessing. | (1.5.0) |
+| 2026-11-24 | Usage statistics: which features and screens are used, and daily return counts worked out on the phone; no ID, location or library; explained by a card first and can be turned off in My visits (privacy policy updated). | To see which features testers and readers actually use, instead of guessing. | 25 |
 | 2026-10-12 | Code shrinking (R8) for release builds; mapping files uploaded to Sentry. | Play Console warning; smaller app, readable crash reports. | 8 |
 | 2026-10-12 | Landscape and large-screen support; compact details header on short screens. | Play Console warning about orientation locks on large screens (Android 16). | 8 |
 | 2026-10-12 | Server health check, error reporting and uptime monitoring (`docs/monitoring.md`). | Catch problems before testers report them. | (server) |
