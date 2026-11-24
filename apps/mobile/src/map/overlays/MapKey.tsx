@@ -26,9 +26,6 @@ export default function MapKey({ visible, onClose }: { visible: boolean; onClose
         </Pressable>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-        <Text style={styles.lead}>
-          Doors open when you visit, then close over the following weeks as it&apos;s time to go back.
-        </Text>
         {STATES.map((state) => (
           <View key={state} style={styles.row}>
             <MarkerIcon freshness={state} size={36} />
@@ -113,12 +110,6 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
   body: {
     paddingHorizontal: 20,
     paddingBottom: 28,
-  },
-  lead: {
-    fontSize: 15,
-    color: colors.inkSoft,
-    lineHeight: 22,
-    marginBottom: 8,
   },
   row: {
     flexDirection: 'row',

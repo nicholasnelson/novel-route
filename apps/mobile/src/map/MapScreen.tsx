@@ -1197,8 +1197,8 @@ export default function MapScreen() {
       <HintCard
         body={
           <Text style={styles.hintText}>
-            <Text style={styles.hintStrong}>Tap a library</Text> for directions or to mark a visit. Closed doors mean
-            you haven&apos;t been yet.
+            <Text style={styles.hintStrong}>Tap a library</Text> for directions or to mark a visit. Amber ones are
+            libraries you haven&apos;t visited yet.
           </Text>
         }
         onDismiss={() => seeHint('tap_library')}
@@ -1207,8 +1207,8 @@ export default function MapScreen() {
   } else if (showDoorsHint) {
     bottomCard = (
       <HintCard
-        title="The doors are open"
-        body="Marking a visit opens a library's doors: wide open for a week, half open for a month, then just ajar."
+        title="Visit marked"
+        body="Libraries you've visited turn green, then fade: bright for a week, lighter for a month, then pale, so you can see which are due for another visit."
         onDismiss={() => seeHint('doors')}
       />
     );
@@ -1425,7 +1425,6 @@ export default function MapScreen() {
         missingJustReported={!!missingJust && missingJust.libraryId === selectedId}
         onReportMissing={() => detailLibrary && reportMissing(detailLibrary)}
         onUndoReportMissing={undoReportMissing}
-        onMapKey={() => setMapKeyOpen(true)}
         onClose={deselectLibrary}
         onHeightChange={handleDrawerHeight}
       />

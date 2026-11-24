@@ -15,7 +15,7 @@ import DateTimePicker, { DateTimePickerAndroid, DateTimePickerEvent } from '@rea
 import BottomDrawer from './BottomDrawer';
 import { MarkerIcon, PrimaryButton } from './cards';
 import { Freshness, Library, Visit, VisitSummary } from '../../types';
-import { describeDoors, describeVisits, relativeDay } from '../../store/freshness';
+import { describeVisits, relativeDay } from '../../store/freshness';
 import { track } from '../../data/analytics';
 import { visitedToday } from '../../store/nearby';
 import { formatDistance } from '../../geo/bearing';
@@ -43,8 +43,6 @@ type Props = {
   onDirections(): void;
   /** Plan a walk that starts (and finishes) at this library. */
   onWalkFromHere(): void;
-  /** Opens the map key (from the doors line). */
-  onMapKey(): void;
   /** Someone else's latest sighting or "couldn't find it" (shared visits), if it's news. */
   others: { kind: 'seen' | 'missing'; text: string } | null;
   /** Sharing is on, you're near it and haven't already reported it today: "Couldn't find it?" is offered. */
@@ -99,7 +97,6 @@ function DetailContent({
   onClearHistory,
   onDirections,
   onWalkFromHere,
-  onMapKey,
   others,
   canReportMissing,
   missingJustReported,
@@ -131,7 +128,6 @@ function DetailContent({
   }, [freshness, bounce]);
 
   const today = visitedToday(summary, now);
-  const doors = describeDoors(summary, now);
 
   const confirmClear = () => {
     setMenuOpen(false);
@@ -212,19 +208,7 @@ function DetailContent({
     <BottomDrawer header={header} peek={peek} resetKey={library.id} onClose={onClose} onHeightChange={onHeightChange}>
       <View style={styles.body}>
         <View onLayout={(e) => setPeek(e.nativeEvent.layout.y + e.nativeEvent.layout.height + 16)}>
-          <Text style={[styles.status, doors && styles.statusWithDoors]}>{describeVisits(summary, now)}</Text>
-          {doors && (
-            <Pressable
-              onPress={onMapKey}
-              accessibilityRole="button"
-              accessibilityLabel={`${doors}. Map key`}
-              hitSlop={6}
-              style={({ pressed }) => [styles.doors, pressed && styles.pressed]}
-            >
-              <Text style={styles.doorsText}>{doors}</Text>
-              <Ionicons name="help-circle-outline" size={17} color={colors.green} />
-            </Pressable>
-          )}
+          <Text style={styles.status}>{describeVisits(summary, now)}</Text>
           {others && (
             <View style={styles.others}>
               <Ionicons
@@ -447,9 +431,6 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
   },
-  statusWithDoors: {
-    marginBottom: 2,
-  },
   others: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -487,19 +468,6 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
   noteLink: {
     fontWeight: '600',
     color: colors.inkSoft,
-  },
-  doors: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 5,
-    minHeight: TOUCH - 4,
-    marginBottom: 2,
-  },
-  doorsText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.link,
   },
   doneButton: {
     minHeight: TOUCH - 4,

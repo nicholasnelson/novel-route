@@ -118,10 +118,12 @@ function dateToTime(date: string): number {
 }
 
 /**
- * The drawer's line about other readers: "Last seen by a reader 21 days ago" or "Reported not there
- * yesterday", whichever is newer. Only news since your own last visit (so it's never just
- * your visit), never your own "couldn't find it", nothing over a year old (60 days for "couldn't
- * find it"), and a "couldn't find it" within 30 days of a sighting is ignored.
+ * The drawer's line about other readers: "Someone else saw it 21 days ago" or "Reported not there
+ * yesterday", whichever is newer, when it's news since your own last visit. Never your own
+ * "couldn't find it", nothing over a year old (60 days for "couldn't find it"), and a "couldn't
+ * find it" within 30 days of a sighting is ignored. When your visit is the newest sighting (and
+ * the library has been reported seen in the last year), "You were the last to see it, 3 days ago",
+ * so the line doesn't just disappear once you've visited.
  */
 export function describeSighting(
   sighting: Sighting | null,
@@ -145,6 +147,9 @@ export function describeSighting(
   if (missing && (!seen || missing > seen)) {
     return { kind: 'missing', text: `Reported not there ${relativeDay(dateToTime(missing), now)}` };
   }
-  if (seen) return { kind: 'seen', text: `Last seen by a reader ${relativeDay(dateToTime(seen), now)}` };
+  if (seen) return { kind: 'seen', text: `Someone else saw it ${relativeDay(dateToTime(seen), now)}` };
+  if (myLastVisitAt !== null && sighting.seen !== null && sighting.seen >= oldest) {
+    return { kind: 'seen', text: `You were the last to see it, ${relativeDay(myLastVisitAt, now)}` };
+  }
   return null;
 }

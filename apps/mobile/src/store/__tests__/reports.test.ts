@@ -77,13 +77,22 @@ describe('report queue', () => {
 
 describe('describeSighting', () => {
   it('shows whichever is newer: seen or not found', () => {
-    expect(describeSighting({ seen: date(21), missing: null }, null, [], NOW)).toEqual({ kind: 'seen', text: 'Last seen by a reader 21 days ago' });
+    expect(describeSighting({ seen: date(21), missing: null }, null, [], NOW)).toEqual({ kind: 'seen', text: 'Someone else saw it 21 days ago' });
     expect(describeSighting({ seen: date(41), missing: date(1) }, null, [], NOW)).toEqual({ kind: 'missing', text: 'Reported not there yesterday' });
-    expect(describeSighting({ seen: date(0), missing: date(1) }, null, [], NOW)?.text).toBe('Last seen by a reader today');
+    expect(describeSighting({ seen: date(0), missing: date(1) }, null, [], NOW)?.text).toBe('Someone else saw it today');
   });
 
-  it('only shows news since your own last visit, and never your own report', () => {
-    expect(describeSighting({ seen: date(3), missing: null }, NOW - 3 * DAY, [], NOW)).toBeNull();
+  it('says when you were the last to see it', () => {
+    expect(describeSighting({ seen: date(3), missing: null }, NOW - 3 * DAY, [], NOW)).toEqual({ kind: 'seen', text: 'You were the last to see it, 3 days ago' });
+    expect(describeSighting({ seen: date(10), missing: null }, NOW, [], NOW)?.text).toBe('You were the last to see it, today');
+    // Nobody has reported it seen (in the last year): nothing to compare with.
+    expect(describeSighting({ seen: null, missing: null }, NOW, [], NOW)).toBeNull();
+    expect(describeSighting({ seen: date(400), missing: null }, NOW, [], NOW)).toBeNull();
+    // A "not there" since your visit still wins.
+    expect(describeSighting({ seen: date(50), missing: date(1) }, NOW - 3 * DAY, [], NOW)?.kind).toBe('missing');
+  });
+
+  it('only shows other news since your own last visit, and never your own report', () => {
     expect(describeSighting({ seen: date(3), missing: null }, NOW - 5 * DAY, [], NOW)?.kind).toBe('seen');
     expect(describeSighting({ seen: date(30), missing: date(2) }, null, [date(2)], NOW)?.kind).toBe('seen');
     expect(describeSighting({ seen: null, missing: date(2) }, null, [date(2)], NOW)).toBeNull();
@@ -95,7 +104,7 @@ describe('describeSighting', () => {
   });
 
   it('ignores a missing report within 30 days of someone seeing it', () => {
-    expect(describeSighting({ seen: date(20), missing: date(2) }, null, [], NOW)?.text).toBe('Last seen by a reader 20 days ago');
+    expect(describeSighting({ seen: date(20), missing: date(2) }, null, [], NOW)?.text).toBe('Someone else saw it 20 days ago');
     expect(describeSighting({ seen: date(40), missing: date(2) }, null, [], NOW)?.kind).toBe('missing');
   });
 });

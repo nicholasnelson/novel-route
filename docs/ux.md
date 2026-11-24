@@ -210,6 +210,21 @@ Mockup: `docs/ux/dark-mode-mockup.html`. The app follows the phone's light or da
   Nothing is sent before it's been seen. Switch *Help improve Novel Route* under the sharing one in
   My visits (section *Sharing and privacy*), with a link to the privacy policy.
 
+### 14. Plainer visit wording, "you were the last to see it" (2026-11-24)
+
+Mockup `docs/ux/visit-wording-mockup.html`. The markers still open and close their doors (for
+colour-blind users), but the words stop talking about doors:
+- **Map key**: no doors sentence; labels "Not visited yet", "Visited less than 7 days ago",
+  "Visited less than a month ago", "Visited more than a month ago" (`FRESHNESS_LABELS`).
+- **Drawer**: the doors countdown line (`describeDoors`) is gone; "Last visited 3 days ago · 2
+  visits" says enough.
+- **Hints**: after the first visit, "Visit marked: libraries you've visited turn green, then
+  fade…"; the tap hint ends "Amber ones are libraries you haven't visited yet."
+- **Last seen** (`describeSighting`): "Someone else saw it 3 days ago" (was "Last seen by a reader",
+  which a tester read as a named person). When your own visit is the newest sighting and the
+  library has been reported seen in the last year, "You were the last to see it, 3 days ago"
+  instead of no line (a tester thought the feature had gone).
+
 ## Later (not in this pass)
 
 - Route planning on the device along streets (offline OpenStreetMap routing): weeks of work and large downloads for a nicer line; the Mapbox route covers it online.

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit wording mockup</title>
+<style>
+  :root {
+    --paper: #fbf8f1; --card: #fffdf8; --ink: #1d2721; --soft: #5b665f; --line: #e7e0d0;
+    --green: #1f8f3a; --tile: #f1eee6; --hint: #24432f; --shadow: 0 8px 18px rgba(20, 32, 26, 0.18);
+    --serif: "Noto Serif", Georgia, serif; --sans: Roboto, system-ui, "Segoe UI", sans-serif;
+  }
+  body { margin: 0; background: #e8e3d8; font-family: var(--sans); color: var(--ink); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 16px 0; }
+  h1 { font-family: var(--serif); margin: 0 0 6px; font-size: 26px; }
+  p.lead { margin: 0 0 6px; color: var(--soft); max-width: 62em; line-height: 1.5; }
+  .screens { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
+  .screen { width: 300px; }
+  .screen h3 { font-size: 15px; margin: 0 0 4px; }
+  .screen .note { font-size: 13px; color: var(--soft); margin: 0 0 10px; min-height: 4.4em; line-height: 1.4; }
+  .was { font-size: 12px; color: #8a5a20; background: #fff4dc; border-radius: 8px; padding: 6px 8px; margin: 0 0 10px; line-height: 1.4; }
+  .hl { outline: 2px dashed #e0782f; outline-offset: 3px; border-radius: 8px; }
+  .phone { width: 300px; height: 520px; border-radius: 34px; background: #111; padding: 8px; box-shadow: 0 18px 44px rgba(0,0,0,.25); box-sizing: border-box; }
+  .vp { position: relative; width: 100%; height: 100%; border-radius: 27px; overflow: hidden; background: #eef0e6; font-size: 13px; }
+  .vp svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .panel { position: absolute; left: 10px; right: 10px; top: 34px; bottom: 30px; background: var(--paper); border-radius: 22px; box-shadow: var(--shadow); padding: 14px; }
+  .panel h4 { font-family: var(--serif); font-size: 19px; margin: 0 0 12px; font-weight: 400; }
+  .row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+  .row img { width: 27px; height: 36px; }
+  .cl { display: flex; gap: 4px; } .cl span { width: 24px; height: 24px; border-radius: 50%; border: 3px solid; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: #fff; box-sizing: border-box; }
+  .card { position: absolute; left: 8px; right: 8px; bottom: 22px; border-radius: 18px; box-shadow: var(--shadow); padding: 12px; }
+  .hint { background: var(--hint); color: #fff; }
+  .hint b { font-family: var(--serif); font-size: 15px; font-weight: 400; display: block; margin-bottom: 4px; }
+  .hint p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #e6efe8; }
+  .hint strong { color: #fff; }
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 270px; background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: var(--shadow); padding: 8px 14px; }
+  .grab { width: 36px; height: 4px; border-radius: 2px; background: #d8d0bf; margin: 0 auto 10px; }
+  .dhead { display: flex; gap: 10px; align-items: flex-start; } .dhead img { width: 34px; height: 45px; }
+  .dhead h4 { font-family: var(--serif); font-size: 17px; margin: 2px 0; font-weight: 400; }
+  .meta { color: var(--soft); font-size: 12px; }
+  .status { margin: 12px 0 8px; font-size: 14px; font-weight: 600; }
+  .seen { font-size: 13px; color: var(--soft); padding: 0 0 10px; }
+  .bigbtn { height: 42px; border-radius: 999px; background: var(--tile); color: var(--green); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; } .actions div { background: var(--tile); border-radius: 12px; height: 46px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Visit wording: no doors talk, clearer "last seen"</h1>
+  <p class="lead">The markers still open and close their doors (that's how colour-blind users tell them apart), but the words stop talking about doors. The map key says plainly how long ago each colour means, and the drawer's "Doors wide open for 4 more days" line goes.</p>
+</header>
+<div class="screens">
+  <div class="screen">
+    <h3>1. Map key</h3>
+    <p class="note">The doors sentence at the top goes; each marker says when it was visited.</p>
+    <p class="was">Was: "Doors open when you visit, then close over the following weeks…", "Visited in the last week", "Not visited for over a month"</p>
+    <div class="phone"><div class="vp">
+      <div class="panel">
+        <h4>Map key</h4>
+        <div class="hl" style="padding:4px 2px 0">
+          <div class="row"><img src="data:image/webp;base64,UklGRpgEAABXRUJQVlA4TIsEAAAvs8A7EAfjOpJspRrcIRfyD4dfd1vOkyRYRZLsZMg5WsG/AgQgg3pf+e7cxratVBt3hza0/5gWSAnhu+sTB5Ftq82G2QSqycRGdFRGbbSG6oAZhaYJaybvAGIgAiIgAiIg+/f/gJn+AgfgAOyBI/AHjsAB+ANH4A8cgT1wBA7AATgAO4ncPkWcnyLObi9G1S+XPuz+R8PRKqvLHi69e9vFVf7G/EASzHB3H6uuJIpEkSjn76Ay3O2NRPkzA2ivahLF1ACKAccMt/wlbSYaDGAIWkegjaRNJW0q6TJOsMVrpGXSvJ7na7XuMq/utqmfUXWXS7Ul63QOhaO/yte4Seewztf44TVWqyKmcZod+cYhQQDYtI2YMWPeMYyPmZmZsf9/xpzYsS0dX+3YkiL6D8GRJEdK1jkgdIf38IDW/2M2FtFtfLFgZkqotjrFymLGswniilHG8kZmC+aDz+4Q54J5NuLJjjwkIuKoKCzZ97t3lElSFYrsyZ2KJVWhyEqrVFgyIp3CkRkoDJmRwo+ZKtxYDYUZq6XwYnUVTsyCwohZUfgwWwoXZlFhwqwqPJhthQNzoDBgThR85krBZg4VZOZUwWWuFUzmgYLIvFDwmC8KFvNIQWJeKTjMNwWDeaggMC+V/8xX5TfzWPnMvFb+Mt+VnwyA8pGBUP4xKMovBkj5xEApfxg05QcDqHxgIJV7BlW5ZYCVSwZauWPQlRuGgHLBUFD2GRbKBbt24TygxWSorLNLp04Am5CZsszOnQA4tqkmzNiFEyAXzZThgY3eT10/AXSkv1njw4rZ+6lzUGOzm101PP9G+p2GWiT9vjEvmMTMjww6AXYGPWZmkyaRS5inTZpj/oZZkTkYfRxj5ijaaTp58bLNXbkZrrLNJdIk2kWFmJ2ZTPtexOuxpsJkM4Yfy0Ltzvud1G7G+BO01TBZuzM79nbP7iPZ1G9upWVlpj3fsLcHdh/JYFqrcu3c2tyWVC6JJBTbuUEkQan0OCBYukFEJGmv8uOAXzukLOxVfhx+Tku398rKHeXHAUNymyirpPQ44HhFO6F0RerjgPPH3/Z2nd22t/t2H8nsS9B+p8iXAP7ulke5/R25W7Z/R86nIO2XqmmlLaiR+huT9ptTWodaUJqz37LSIaixUrTfGCs7BjNipdhy9QBeh3s/Ti0HrRXqju5Cq0msttbK2QUu7TAdt7unLzTLbHcUCuaSdtLEDDvau9eapcLRyNkfPE9CLsScs6uLfuTusrvDcoBZiNnxP55fmobXtPjwb+7T2kq0tfk6NdHWVtbGM7DFOsVscW3/a/tf2/9+x/UetTp6+j4rfdUlSrkvNOgU+odGRT6xsjfVhUKpEZEh6kGkThoRkar43cty6V1RTtkIdSLxukhS3seixoKURw0CdQ1LRW/r1EjFMsFvSCq337wolWvA1z0qYuWskep1g78GTfJhn1nyYVQT/CvoE81efTmgL30h0ZQRgL0jYnnc4PBhYcBuAwmNTxd6B20Vmw5kPsvpr/2gSKHJGK0r9A3EIX1NHMiBWvgtdZeW8m+3ZQA=">Not visited yet</div>
+          <div class="row"><img src="data:image/webp;base64,UklGRkgHAABXRUJQVlA4TDwHAAAvs8A7EAcGR5IkRVJ2LjMzyavD/f8Lqx4z891AV00PfQJubduqlbW/uwtEFED/HdCARz/HHZ4egRzbtqpon/dwlxEji5qwyELbvR9X3NS27USb7IEyqmFhgx4DeKBEBggLk/MITRPWTN4BiAERIAJEgAiQ5T0fiDO/gB2wAzbADfAG/AEHYAf8AQfgDzgAG+AA7LnIfVWzs5qdjXmjv98kwn8aSFOhW4vy908buvvpxuwVP5dOw4BM/P/17yZOPHcar/gxrYtK+e/LHpCpVjbhz5e35l+cKfj9FCei5o+tHpDJ82c2XKUYGrahahA3ai4G6g6kmKQW1E0M1Jy4UXMgiTs1F5N8AZlKHtwwRP/BdYNrUgxMBCKUUEKJAQSUUELEAEooIUJJQSDysZkwknDagX1hw9hwf/bPhrPhrK2V1Ffq9JXUV+9OldQD5PVbigwVGWiyUWSgtzuTbAqX747eV57MlSYLJ70Xnc2q31xs8/D8ONan1enDJ//ffLw2XmGu2ivvLUkBWyQkpITvFccFv5owClemaqfQEjFVHIXyqzxZqDcdal1FDcg2lCcLpcncom4ay1l3d22L8sfvnzQfm/V7ByWjqyAFjs1KcGr0w+mnQ8JVwZVp+texOx1sxzOlbqWguP2f4Uiy2YvBzWbm1rbN8czatm2cb42zjbW3z5z0v3ZTVV361fmu+veL6D8ER5IcRZl48rxZYBoeEP13jGXeuZTXBkRUmziV+h4BY1LvTipqA4G16MoPUhUQ9Z8WIvmAqKrMndmwX0NE9AlTuTKbsDJkXDmBrZyYzQgFJmzlxIxTWLkyQ4yr3JhJVC7MpCr3ZbKV2zKFymWZUuWuTLVyU6ahclGmpXJPpqtyS6axckmmtXJHprtyQ2agckFmpIKfmapgZwYryJnRCm5muoKZWVBBzKyo4GW2VLAyiypImVUVnMy2CkZmYQUhs7KyP7O1sjuzuLI5s7qyN7O9sjMDUNmYgajsy6BUdmWAKpsyUJU9GbTKjgxgZUMGsjKfQa3MZoArkxnoylwGvTKTOaAykTmh0p+5ojKRbdq+A5C4SbLSnm3ZfxCYiZerNGc7DwLU66wq5LLtB0G6Xa6S3Hmp/1MbDwI1if+w0rs6uf9TO6Hi5T5sveTx2DDefVDxYbwU0FMyEFGDBAfBKsEcIpKhu+NoIOopQzXRWJdBASVS27GAaGxDrGL27tyy7YCtHEj8ThLTEOtYJpE7kpH/Wvbs2Bx2uW6NpRJ2uXnHngMcgYyVktuyakn27d4m+jf95LqlJqIN0bbdXpJK6Rto9dXd4hi5Y8tXIe9atJu1GPKS3zEyluq6SN7eJGDgmGnCbfGKxe2d6UV249Od7YtXCLe5NGagiN6RAjUswybNOBzybli2sDXdpf0w0sJlG0LewzMmDWOpUYG5ZHYocPXS+U1pRASCwKb5tDoUOJu5QPX8HP7XcFFrZxoRARFjJ/kVwk0v9VakIcS1yxY2p7sEhozNC5etDbFBE61pRAV+/I71+09VeHzsKOspJU4/z/rcFyySttrBh9/y/qTC8bm8SpznfdZ+PhLwgwpHNfPCHyBePMd69rYKNy5fYb3kCs7xvqTCvSu8d1zDy87mF041Pn6f1buCN1/j9Cp8/M3XnB87gtd5XlXhva953nYNyf/+83cca5ctaHYDzQuWrdXEnJB1+aK2Tsh0tvnlMWupqmvWc1aJ1qyXSKxZfyLg5+t4lufhdXyDhxBP8My7jncF3MAPBLx3HS/wnJFYs14iWrNeNUe8Zq0y7jJs8sxDIe/6ZYtaxGupH/3A+tsebz1kffTldfzsLU5C/PzkCdbHiHj3Huud64jvvs36znXEm8+wnkEhLX7Z+pD30MzJ3GxAdaRpBmPs9IZQ4PLFbRBmMGjxcuGw1vSxumYwsD6IcRTcWZdRQYyqo9e9qyVminZt3QRppmiT3yUxU1TdW8NLZdb3qnTJ7Falf7o80mXvFEvsjNxWe2fkPD8jF0PSO9IsByhliPDPCj0ZGqFC7MSkfqoZpkJlKrvR1U+KYQBUPPuWBp5pSYwTYUIBg49MXUFT4V5GPSMD9CbW0R3QSEYLb4+ZiDmHTpyi11lHYkTNnzQNDYi42ggVlYEhx9+PcTwZstLYE567Q8aXIaKpk3Zg7rS5Xao7THwKI6OW9+oJD/Q2vMx90rsupcsaFTClyzpfHgEzpUIKNfq///zvP//7z19xjHMaGTl5gxkGxYEMg/N8hnPw+UWlRMMDxqtikBiGlxIV5XuHkJlfUkokgsZf5KHxAQ9jSX6mI34X80t5RwQKjijlxcQBZBWTgGsqXCsViFnwKSKhfeXBUqEJeLJLxVxTORabDf49xECv9JEj8aUxwH8HeRTjgyH94unnsTSGPAeEuSWlmi1J3LBZKNBLQeKMmwu5hbrwSYZjbuXkK1/lMSeJXGSWzysoLIon8QWYkxW5z8xszgT/chMB">Visited less than 7 days ago</div>
+          <div class="row"><img src="data:image/webp;base64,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">Visited less than a month ago</div>
+          <div class="row"><img src="data:image/webp;base64,UklGRmoFAABXRUJQVlA4TF0FAAAvs8A7EBfkNrZtVdn/f1zTn1MV/efucM85SBOOG0lSpFxmG/a5lq39cAzdVW4jSVKkOmYfXnp33n/5LWDa7W5HkWy7Sv/8SQIwgBxkwA4PyMBGUJNx8NKaekdwAHqgAzqgAzpg+vs/EOcPRCACAUhABRIQgQokoAIJCEACIhCBCPyUulXUgrNNiuCRX9k9vz8JeRa5K/XBObWfQjZCEpVsKhrNv3q83upfOcUyFY3mX9n2lpFCSDlEDBSWydEoLAmwI2Ur3z/LVDTICiMgAJnTIAwic1oIKxrCaQFlgcDAQEHbokBTNSgaFIiBQdVoClyKTh4fw28x+Bd2nOPnLSlbiFcUB9p9+75dn/H30oTj6iXp+8Oo7PX9YbeebLbzcb0cl2miWVajfj4v5n0zG9f1dr8cxs1IQXHbJ0OSZE93T/dgbRvjmbVtby3Oto3+z+/JrkpFnO8i4hfRfwmSJDlSFInG0Zrr4wHt/45ZXditsbYJwJTVNk7AmRifja9FyWycyycy3QS2zhc2rwCmhU+281JhZiqO4pIdvlc4g7qKRbZUlExcxSLrWKnikplVKR6Zh+KQeSn+mK/ijQUozliQ4ouFKp5YBMURi6L4YbEULyyi4oRFVXyw2IoHlkBxwJIo+iyVos0SKsosqaLLUiuaLANFkWWh6LFcFC2WkaLEslJ0WG6KBstQUWBZqvxZripvlrHKmWWt8mW5qzwZAZUjI6HyY1RUXoyQyomRUvkwaioPRlDlwEiq9IyqSssIq5SMtErHqKs0jAGVgrGg4jMuVAp2//oVQlPxVNHZ7ZMrxKbipyKziysEJzHVuB+7vkJy6qc8L+D1eerBCtFp9ZP1vtjg93nqItXE78lu9Ly+v6jeaaqhqJ42scYnAOc9WiE7j44D8KnFXOeBSZ9WAfs5SwHx+joGQM9XrqITN+7o9ctmF8+ISB6JiFy8bKZ39MaJis5Xbr8vsVXwWeBnEXv6GHj0HMCLl6qvvBE8e6kqAPDoMfC0CPzM2PTZlOfXslXBXSki7ENV/eRT+fWXjpkIPlTVIsKuBDc17v1tzqpWcOeWjwF2TUSKsH3UmRVhExE5B2DZwlu1oR1lvh07WL6jM8DcMQDXRORuUbrOPijt7jURAYC5GeDowfId861durQF7sgMgOWqTgHAEY/nl1ZRVtWM85z+pdCXX7l7j9W+7tg7//vff2v3LocdmQFw7Le++Nzd+4Wd4+ZswNEZYPEYgKsAHoafwXgIAMcALFI7g3HuGAC7CtzK46yLAHBfkqwL39sfiEj1maIPROTtInS5FOns1hORR88AvCYir74ePLwmIs8A2BMRn7NbuXbi5h29fgW4cFZVLYupquIKcP2O3jyRU5T2p6pJp1mqCQBgKn6rnA5RTZxWxW+90zaqbXOS+NXhbB/NFE7STnEPuncSOGk7QZua7nYtUAvadNvUNkuFAezYdyDuvn+rYmpxt0+aQIdO0vgUEu27zyomSDRL9h+eW5Rr1c0s1Y15lO7mdBfrWzRrrbfEf3h+3SS9Jtfl8GfuddOG9bG2OqTV62Ntw6aGEZuEtN4i7n//+9///ve/v+L6gbW6+gb2OO2tSpz2WF8XO8ngSA34uenszfIMTlIDRgb7GKl7cKwGlIXvvunMBGUBGBvsZuJ9cbDWuZ+aAfup1jlTBuoZRUnfhvRtrWTWQ78RlG6Lf1IrnZKvt1bet1GuA+gl/xgqwo+b/dpstYqU/LUBVOzj3dur224f1yoaYAD2j9Uib0x5+LIwFLchZePbhf7hWIl2MfNdzmDwvcT6tM3RemRgaHikOpUh6+tp87fu3o6p/eU2AwA=">Visited more than a month ago</div>
+        </div>
+        <div class="row" style="margin-top:12px"><div class="cl"><span style="border-color:#e9a23b">12</span><span style="border-color:#1f8f3a">4</span></div><span style="font-size:13px">Groups of libraries. Amber means at least one you haven't visited. Tap to zoom in.</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3>2. Library drawer</h3>
+    <p class="note">The doors line under "Last visited" is removed. "Last visited 3 days ago · 2 visits" already says what it needs to.</p>
+    <p class="was">Was: a second line, "Doors wide open for 4 more days (?)", which opened the map key.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 504"><path d="M0 120 L284 100 M90 0 L120 504 M200 0 L180 504" stroke="#fff" stroke-width="10"/></svg>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dhead"><img src="data:image/webp;base64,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"><div><h4>Narrabundah Book Nook</h4><div class="meta">1.2 km away</div></div></div>
+        <div class="status hl">Last visited 3 days ago · 2 visits</div>
+        <div class="seen">👁 Someone else saw it yesterday</div>
+        <div class="bigbtn">✓ Visited today</div>
+        <div class="actions"><div></div><div></div><div></div><div></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3>2b. You were the last to see it</h3>
+    <p class="note">New: when your own visit is newer than anyone else's, the eye line says so instead of disappearing. Only when someone else has seen it before (so the line means something), within the last year.</p>
+    <p class="was">Was: no line at all once you'd visited, which a tester read as the feature having "reverted".</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 504"><path d="M0 120 L284 100 M90 0 L120 504 M200 0 L180 504" stroke="#fff" stroke-width="10"/></svg>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dhead"><img src="data:image/webp;base64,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"><div><h4>Narrabundah Book Nook</h4><div class="meta">40 m away</div></div></div>
+        <div class="status">Last visited today · 2 visits</div>
+        <div class="seen hl">👁 You were the last to see it, today</div>
+        <div class="bigbtn">✓ Visited today</div>
+        <div class="actions"><div></div><div></div><div></div><div></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3>2c. Someone else saw it</h3>
+    <p class="note">Same rule as now (shown when someone saw it after your last visit), reworded so it can't be read as a named person or a profile.</p>
+    <p class="was">Was: "Last seen by a reader yesterday" (a tester thought they'd seen another person's name).</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 504"><path d="M0 120 L284 100 M90 0 L120 504 M200 0 L180 504" stroke="#fff" stroke-width="10"/></svg>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dhead"><img src="data:image/webp;base64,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"><div><h4>Narrabundah Book Nook</h4><div class="meta">1.2 km away</div></div></div>
+        <div class="status">Last visited 12 days ago · 1 visit</div>
+        <div class="seen hl">👁 Someone else saw it yesterday</div>
+        <div class="bigbtn" style="background:var(--green);color:#fff">I visited</div>
+        <div class="actions"><div></div><div></div><div></div><div></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3>3. Hint after your first visit</h3>
+    <p class="note">Same moment, plainer words.</p>
+    <p class="was">Was: "The doors are open. Marking a visit opens a library's doors: wide open for a week, half open for a month, then just ajar."</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 504"><path d="M0 200 L284 170 M0 380 L284 410 M90 0 L120 504 M200 0 L180 504" stroke="#fff" stroke-width="10"/></svg>
+      <div class="card hint hl">
+        <b>Visit marked</b>
+        <p>Libraries you've visited turn green, then fade: bright for a week, lighter for a month, then pale, so you can see which are due for another visit.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3>4. "Tap a library" hint</h3>
+    <p class="note">Only its last sentence changes.</p>
+    <p class="was">Was: "…Closed doors mean you haven't been yet."</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 504"><path d="M0 200 L284 170 M0 380 L284 410 M90 0 L120 504 M200 0 L180 504" stroke="#fff" stroke-width="10"/></svg>
+      <div class="card hint">
+        <p><strong>Tap a library</strong> for directions or to mark a visit. <span class="hl">Amber ones are libraries you haven't visited yet.</span></p>
+      </div>
+    </div></div>
+  </div>
+</div>
+</body>
+</html>
