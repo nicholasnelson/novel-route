@@ -166,6 +166,15 @@ Reports aren't authenticated: anyone could POST one. The damage is limited to a 
 - To clean up, reset the affected rows with `npx wrangler d1 execute novel-route --remote --command "…"`, e.g. one library's "not there" reports this month: `UPDATE reports SET missing_count = 0, last_missing = NULL WHERE library_id = 'sl:123' AND month = '2026-11'`, or a whole month's reports: `DELETE FROM reports WHERE month = '2026-11'`. The edge cache serves the old sightings for up to an hour, and phones keep theirs until their next daily check.
 - If it keeps happening: Play Integrity (Android) / App Attest (iOS) tokens with each report would show it came from the real app on a real device (Future, below).
 
+### `POST /v1/events` (usage statistics)
+
+A batch of up to 50 events from the app (`AnalyticsBatch` in `packages/shared/src/analytics.ts`),
+each written as one data point to the Workers Analytics Engine dataset `novel_route_events`
+(binding `EVENTS`; created on the first write). Events, properties and values off the shared
+allowlist are dropped; a body that isn't a batch is a 400, over 16 KB a 413. Rate-limited per IP
+(`EVENTS_LIMITER`, 30 a minute). No IP address or ID is written. Free plan: 100k data points a day,
+kept for three months. Columns and saved queries: docs/analytics.md.
+
 ### `GET /v1/config`
 
 Small remote config, e.g. the Mapbox style URL (see maps.md), minimum supported app version, a message banner. Lets us switch base style or show a notice without an app release.

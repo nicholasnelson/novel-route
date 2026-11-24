@@ -72,6 +72,15 @@ const MIGRATIONS: string[] = [
     missing    TEXT
   );
   `,
+  // 5: usage statistics waiting to be sent (store/analytics.ts, docs/analytics.md). Each row is one
+  // event as JSON, with no ID or place in it.
+  `
+  CREATE TABLE analytics_queue (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    event      TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

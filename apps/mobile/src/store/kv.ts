@@ -16,6 +16,12 @@ export const KV_KEYS = {
   sharing: 'share_reports',
   /** When last-seen dates were last downloaded (epoch ms). */
   sightingsCheckedAt: 'sightings_checked_at',
+  /** "0" when usage statistics are turned off (store/analytics.ts). */
+  analytics: 'analytics_on',
+  /** Local dates (YYYY-MM-DD, JSON array, last 30 days) the app was opened, for the daily return stats. */
+  analyticsDays: 'analytics_days',
+  /** Local date the app was first opened with usage statistics in it (stands in for the install date). */
+  analyticsFirstDay: 'analytics_first_day',
 } as const;
 
 export async function getKv(db: Db, key: string): Promise<string | null> {

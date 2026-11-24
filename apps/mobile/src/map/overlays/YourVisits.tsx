@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import FloatingPanel from './FloatingPanel';
 import { CircleRow, MarkerIcon } from './cards';
@@ -8,6 +8,7 @@ import { describeStreak, Streak, streakNote } from '../../store/stats';
 import { relativeDay } from '../../store/freshness';
 import { TOUCH, makeStyles, usePalette } from '../../ui/theme';
 import { S } from '../../ui/strings';
+import { PRIVACY_POLICY_URL } from './MapKey';
 
 export type CircleStat = { area: string; libraries: number };
 export type RecentVisit = { id: string; libraryId: string; title: string; visitedAt: number; freshness: Freshness };
@@ -25,6 +26,9 @@ type Props = {
   /** Shared visits ("Share what I find"). */
   sharing: boolean;
   onSharingChange(on: boolean): void;
+  /** Usage statistics ("Help improve Novel Route"). */
+  analytics: boolean;
+  onAnalyticsChange(on: boolean): void;
   onShowCircles(): void;
   onOpenLibrary(id: string): void;
   onClose(): void;
@@ -39,7 +43,7 @@ export default function YourVisits(props: Props) {
   );
 }
 
-function VisitsContent({ streak, libraries, visits, thisMonth, cleared, reach, recent, now, sharing, onSharingChange, onShowCircles, onOpenLibrary, onClose }: Props) {
+function VisitsContent({ streak, libraries, visits, thisMonth, cleared, reach, recent, now, sharing, onSharingChange, analytics, onAnalyticsChange, onShowCircles, onOpenLibrary, onClose }: Props) {
   const styles = useStyles();
   const colors = usePalette();
   const streakTitle = streak ? describeStreak(streak) : null;
@@ -150,6 +154,27 @@ function VisitsContent({ streak, libraries, visits, thisMonth, cleared, reach, r
           <Switch
             value={sharing}
             onValueChange={onSharingChange}
+            trackColor={{ true: colors.green, false: colors.line }}
+            thumbColor="#ffffff"
+            importantForAccessibility="no-hide-descendants"
+          />
+        </Pressable>
+        <Pressable
+          onPress={() => onAnalyticsChange(!analytics)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: analytics }}
+          style={[styles.switchRow, styles.switchRowNext]}
+        >
+          <View style={styles.grow}>
+            <Text style={styles.switchLabel}>{S.analytics.switchLabel}</Text>
+            <Text style={styles.switchNote}>
+              {S.analytics.switchNote}{' '}
+              <Text style={styles.policyLink} onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => {})}>{S.analytics.privacy}</Text>
+            </Text>
+          </View>
+          <Switch
+            value={analytics}
+            onValueChange={onAnalyticsChange}
             trackColor={{ true: colors.green, false: colors.line }}
             thumbColor="#ffffff"
             importantForAccessibility="no-hide-descendants"
@@ -348,6 +373,13 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
+  },
+  switchRowNext: {
+    marginTop: 8,
+  },
+  policyLink: {
+    color: colors.link,
+    fontWeight: '600',
   },
   switchLabel: {
     fontSize: 15,

@@ -19,7 +19,7 @@ To point the app at a local server: `adb reverse tcp:8787 tcp:8787`, then start 
 
 ## Production
 
-Deployed at `https://api.novelroute.app` only (D1 database `novel-route`, Oceania). The `workers.dev` address is off since 2026-10-17: the edge cache doesn't work there. Redeploy with `npm run deploy`; schema changes: add a migration file, then `npm run db:migrate:remote` before deploying. Live logs: `npx wrangler tail`. Error reports and the seed cron monitor go to Sentry when the `SENTRY_DSN` secret is set (`npx wrangler secret put SENTRY_DSN`); alerts and the uptime check: [docs/monitoring.md](../../docs/monitoring.md).
+Deployed at `https://api.novelroute.app` only (D1 database `novel-route`, Oceania). The `workers.dev` address is off since 2026-10-17: the edge cache doesn't work there. Redeploy with `npm run deploy`; schema changes: add a migration file, then `npm run db:migrate:remote` before deploying. Live logs: `npx wrangler tail`. Usage statistics (`POST /v1/events`) go to the Analytics Engine dataset `novel_route_events`, created on the first write (docs/analytics.md has the queries). Error reports and the seed cron monitor go to Sentry when the `SENTRY_DSN` secret is set (`npx wrangler secret put SENTRY_DSN`); alerts and the uptime check: [docs/monitoring.md](../../docs/monitoring.md).
 
 ## Deploying (first time)
 

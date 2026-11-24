@@ -27,8 +27,12 @@
     { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
     // POST /v1/reports: each is a D1 write (free tier: 100k a day). The app sends one every few
     // minutes; the headroom is for many phones behind one carrier IP.
-    { "name": "REPORT_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+    { "name": "REPORT_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    // POST /v1/events: one batch per app run or 15 minutes; headroom for phones sharing an IP.
+    { "name": "EVENTS_LIMITER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
   ],
+  // Usage statistics (docs/analytics.md). Free plan: 100k data points written a day.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "novel_route_events" }],
   "vars": {
     "MAP_STYLE_URL": "mapbox://styles/mapbox/standard",
     "MIN_APP_VERSION": "",

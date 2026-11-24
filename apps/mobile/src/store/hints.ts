@@ -10,12 +10,13 @@ export type HintKey =
   | 'tap_library' // shown when libraries first appear
   | 'doors' // shown after the first logged visit
   | 'menu' // points out the ••• menu (nearby list, walks, your visits)
-  | 'sharing'; // says visits are shared anonymously (and how to turn it off); nothing is sent before
+  | 'sharing' // says visits are shared anonymously (and how to turn it off); nothing is sent before
+  | 'analytics'; // says usage statistics are counted (and how to turn them off); nothing is sent before
 
 const kvKey = (hint: HintKey) => `hint:${hint}`;
 
 export async function getSeenHints(db: Db): Promise<Set<HintKey>> {
-  const keys: HintKey[] = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing'];
+  const keys: HintKey[] = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing', 'analytics'];
   const seen = new Set<HintKey>();
   for (const key of keys) {
     if (await getKv(db, kvKey(key))) seen.add(key);

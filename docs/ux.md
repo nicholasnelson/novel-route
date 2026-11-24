@@ -202,6 +202,14 @@ Mockup: `docs/ux/dark-mode-mockup.html`. The app follows the phone's light or da
 - Hints, the streak card, toasts and status pills keep their dark backgrounds and white text in both.
 - `userInterfaceStyle: automatic` in app.json, so Android's dialogs and date picker follow the phone too; the splash screen has a dark background (both need a new build).
 
+### 13. Usage statistics card (2026-11-24)
+
+- **Usage statistics** (docs/analytics.md, mockup `docs/ux/analytics-mockup.html`): a hint card
+  (`analytics`), *Help us improve Novel Route*, with **Turn off** / **OK**, on the next open for
+  existing users and the second run for new installs, never in the same run as the sharing card.
+  Nothing is sent before it's been seen. Switch *Help improve Novel Route* under the sharing one in
+  My visits (section *Sharing and privacy*), with a link to the privacy policy.
+
 ## Later (not in this pass)
 
 - Route planning on the device along streets (offline OpenStreetMap routing): weeks of work and large downloads for a nicer line; the Mapbox route covers it online.

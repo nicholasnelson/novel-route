@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
-import { ConfigResponse, isValidTile, ReportRequest, SightingsResponse } from '@novel-route/shared';
+import { ANALYTICS_MAX_BODY_BYTES, ConfigResponse, isValidTile, ReportRequest, SightingsResponse } from '@novel-route/shared';
 import { getHealth, getTileData, toApiLibrary, UpstreamError } from './cache';
 import { checkIn, initMonitoring, reportError } from './monitoring';
 import { addReport, countReportToday, DEFAULT_REPORT_ALERT_PER_DAY, isReportDate, recentSightings } from './reports';
+import { parseBatch, toDataPoint } from './events';
 import { runSeeds } from './seeds';
 import { getLibrary, snapshotParts } from './store';
 
@@ -12,6 +13,10 @@ export type Env = {
   RATE_LIMITER?: RateLimit;
   /** A tighter limit for POST /v1/reports, each of which is a D1 write. */
   REPORT_LIMITER?: RateLimit;
+  /** POST /v1/events: a batch from each app run, every 15 minutes at most. */
+  EVENTS_LIMITER?: RateLimit;
+  /** Workers Analytics Engine dataset for usage statistics (docs/analytics.md). Unset: events are dropped. */
+  EVENTS?: AnalyticsEngineDataset;
   /** Reports in a day (UTC) that send an alert to Sentry; default DEFAULT_REPORT_ALERT_PER_DAY. */
   REPORT_ALERT_PER_DAY?: string;
   MAP_STYLE_URL?: string;
@@ -153,6 +158,25 @@ app.post('/v1/reports', async (c) => {
   if ((await countReportToday(c.env.DB, Date.now())) === threshold) {
     c.executionCtx.waitUntil(reportError(new Error(`Unusual number of shared-visit reports today: ${threshold}`), { where: 'reports' }));
   }
+  return c.body(null, 204);
+});
+
+/**
+ * Usage statistics (docs/analytics.md): a batch of events from the app, written to Analytics
+ * Engine. No ID, place or IP address is kept; events off the allowlist are dropped.
+ */
+app.post('/v1/events', async (c) => {
+  if (c.env.EVENTS_LIMITER) {
+    const { success } = await c.env.EVENTS_LIMITER.limit({ key: c.req.header('CF-Connecting-IP') ?? 'unknown' });
+    if (!success) return c.json({ error: 'Too many requests' }, 429);
+  }
+  const text = await c.req.text();
+  if (text.length > ANALYTICS_MAX_BODY_BYTES) return c.json({ error: 'Too large' }, 413);
+  let body: unknown = null;
+  try { body = JSON.parse(text); } catch { /* not JSON: rejected below */ }
+  const batch = parseBatch(body, Date.now());
+  if (!batch) return c.json({ error: 'Invalid batch' }, 400);
+  for (const event of batch.events) c.env.EVENTS?.writeDataPoint(toDataPoint(event, batch.context));
   return c.body(null, 204);
 });
 

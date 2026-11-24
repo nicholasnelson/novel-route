@@ -1,6 +1,7 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { Alert, Linking, Platform } from 'react-native';
+import { track } from './data/analytics';
 
 export const FEEDBACK_EMAIL = 'hello@novelroute.app';
 
@@ -26,6 +27,7 @@ export function feedbackUrl(): string {
 
 /** Opens an email to us; if there's no email app, says where to write instead. */
 export async function sendFeedback(): Promise<void> {
+  track('feedback_opened');
   try {
     await Linking.openURL(feedbackUrl());
   } catch {

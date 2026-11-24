@@ -16,6 +16,7 @@ import BottomDrawer from './BottomDrawer';
 import { MarkerIcon, PrimaryButton } from './cards';
 import { Freshness, Library, Visit, VisitSummary } from '../../types';
 import { describeDoors, describeVisits, relativeDay } from '../../store/freshness';
+import { track } from '../../data/analytics';
 import { visitedToday } from '../../store/nearby';
 import { formatDistance } from '../../geo/bearing';
 import { radius, TOUCH, makeStyles, usePalette } from '../../ui/theme';
@@ -168,6 +169,7 @@ function DetailContent({
 
   const share = () => {
     const message = library.permalink ? `${library.title}\n${library.permalink}` : library.title;
+    track('share');
     Share.share({ message }).catch(() => {});
   };
 
@@ -294,7 +296,7 @@ function DetailContent({
                 label={S.streetLibrary.label}
                 caption={S.streetLibrary.caption}
                 hint={S.streetLibrary.hint}
-                onPress={() => Linking.openURL(library.permalink!).catch(() => {})}
+                onPress={() => { track('street_library_page'); Linking.openURL(library.permalink!).catch(() => {}); }}
               />
             )}
             <Action icon="share-outline" label="Share" onPress={share} />

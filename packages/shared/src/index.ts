@@ -5,3 +5,4 @@ export * from './streetLibrary';
 export * from './serviceArea';
 export * from './distance';
 export * from './scrub';
+export * from './analytics';

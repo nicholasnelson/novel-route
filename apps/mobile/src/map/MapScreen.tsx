@@ -26,6 +26,8 @@ import { CentreOnMe, MapMenu, StatusPill, StatusPillKind } from './overlays/chro
 import { Db } from '../db/db';
 import { getDb } from '../db/database';
 import {
+  AnalyticsScreen,
+  stopBucket,
   TILE_PRECISION,
   distanceMeters,
   geohashCenter,
@@ -48,7 +50,7 @@ import {
   logVisit,
   restoreVisit,
 } from '../store/visitLog';
-import { freshnessFor } from '../store/freshness';
+import { freshnessFor, localDayNumber } from '../store/freshness';
 import { getKv, KV_KEYS, setKv } from '../store/kv';
 import { cameraToRestore, saveMapCamera } from '../store/mapCamera';
 import { streakFromVisits, visitsThisMonth } from '../store/stats';
@@ -73,6 +75,8 @@ import {
 import { getSeenHints, HintKey, markHintSeen } from '../store/hints';
 import { cancelMissingReports, cancelReport, cancelSeenReports, describeSighting, getSighting, hasReports, isSharing, queueReport, setSharing as saveSharing, Sighting } from '../store/reports';
 import { refreshSightings, sendNextReport } from '../data/reports';
+import { flushEvents, setAnalyticsLocation, startAnalytics, track, trackOpen } from '../data/analytics';
+import { isAnalyticsOn, setAnalyticsOn } from '../store/analytics';
 import { bearingDegrees, formatDistance, normalizeDegrees } from '../geo/bearing';
 import {
   getCurrentPosition,
@@ -123,6 +127,8 @@ const UNDO_TIMEOUT_MS = 6000;
 /** While the app is open, queued shared-visit reports go one at a time, this far apart (at random). */
 const REPORT_GAP_MIN_MS = 2 * 60 * 1000;
 const REPORT_GAP_MAX_MS = 5 * 60 * 1000;
+/** Usage statistics are sent this often while the app stays open (and when it goes to the background). */
+const ANALYTICS_FLUSH_MS = 15 * 60 * 1000;
 /** With the whole map on the device, a first look at an area shows "Updating" after this long. */
 const SLOW_FIRST_LOAD_MS = 1200;
 /** Zoom when a library is picked from the list. */
@@ -210,6 +216,14 @@ export default function MapScreen() {
    * follow the doors card straight away. Nothing is sent before it's been seen.
    */
   const [sharingCardReady, setSharingCardReady] = useState(false);
+  /** Usage statistics (docs/analytics.md): on unless turned off. */
+  const [analyticsOn, setAnalyticsOnState] = useState(true);
+  /**
+   * Its card shows from the second app run (new installs) or straight away for existing users, and
+   * not in the same run as the sharing card. Nothing is sent before it's been seen.
+   */
+  const [analyticsCardReady, setAnalyticsCardReady] = useState(false);
+  const [sharingCardThisRun, setSharingCardThisRun] = useState(false);
   const [suggestionDismissed, setSuggestionDismissed] = useState(false);
   const [toast, setToast] = useState<Visit | null>(null);
   const [region, setRegion] = useState<MapRegion | null>(null);
@@ -339,7 +353,11 @@ export default function MapScreen() {
   const seeHint = useCallback(
     (hint: HintKey) => {
       setSeenHints((prev) => new Set(prev).add(hint));
-      if (db) markHintSeen(db, hint);
+      if (hint === 'sharing') setSharingCardThisRun(true);
+      if (db) {
+        track('hint_dismissed', { hint });
+        markHintSeen(db, hint);
+      }
     },
     [db]
   );
@@ -365,6 +383,11 @@ export default function MapScreen() {
         ]);
         setSharingState(share);
         setSharingCardReady(hints.has('doors') || reported);
+        // Someone who has already been through the first-run hints used the app before this run.
+        setAnalyticsCardReady(hints.has('tap_library') || hints.has('location_explained'));
+        setAnalyticsOnState(await isAnalyticsOn(database));
+        startAnalytics(database);
+        trackOpen(database, 'cold').catch(() => {});
         if (cancelled) return;
         // Set in the same render as the permission, so following never starts and jumps away.
         if (savedCamera && !savedWalk?.walking) {
@@ -433,6 +456,24 @@ export default function MapScreen() {
     return () => clearTimeout(timer);
   }, [db, appActive, reloadSelected]);
 
+  // Usage statistics: count warm opens, send when the app goes to the background and every 15
+  // minutes while it's open.
+  useEffect(() => {
+    if (!db) return;
+    let wasActive = AppState.currentState === 'active';
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !wasActive) trackOpen(db, 'warm').catch(() => {});
+      if (state === 'background') flushEvents(db).catch(() => {});
+      wasActive = state === 'active';
+    });
+    const timer = setInterval(() => { if (AppState.currentState === 'active') flushEvents(db).catch(() => {}); }, ANALYTICS_FLUSH_MS);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, [db]);
+
+  useEffect(() => {
+    if (permission) setAnalyticsLocation(permission.status);
+  }, [permission]);
+
   // Keep relative times ("today", freshness colours) current while the app stays open.
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60 * 1000);
@@ -498,6 +539,7 @@ export default function MapScreen() {
     }
     setRequestingLocation(true);
     const granted = await requestLocationPermission();
+    track('location_permission', { result: granted ? 'granted' : 'denied' });
     setPermission(await getLocationPermission());
     setRequestingLocation(false);
     if (granted) setFollowUser(true);
@@ -551,6 +593,15 @@ export default function MapScreen() {
       if (!visit) return;
       const library = libraries.find((l) => l.id === libraryId);
       const distance = library ? distanceTo(library) : null;
+      if (visitedAt === undefined) {
+        track('visit_logged', {
+          source: source === 'nearby_prompt' ? 'here_card' : libraryId === selectedId ? 'drawer' : 'nearby_card',
+          far: distance !== null && distance > FAR_VISIT_CONFIRM_M ? 'yes' : 'no',
+        });
+      } else {
+        const days = localDayNumber(Date.now()) - localDayNumber(visitedAt);
+        track('past_visit_logged', { age: days <= 0 ? 'today' : days < 7 ? '<7d' : days < 30 ? '<30d' : 'older' });
+      }
       if (visitedAt === undefined && distance !== null && distance <= REPORT_NEAR_M) {
         queueReport(db, 'seen', visit.id, libraryId, visit.visitedAt).catch(() => {});
       }
@@ -570,6 +621,7 @@ export default function MapScreen() {
     if (!db || !toast) return;
     await deleteVisit(db, toast.id);
     await cancelReport(db, toast.id);
+    track('visit_undone');
     setToast(null);
     await reloadVisitState(db, selectedId);
   };
@@ -596,6 +648,7 @@ export default function MapScreen() {
         onPress: async () => {
           if (!db) return;
           const id = randomUUID();
+          track('not_there');
           if (await queueReport(db, 'missing', id, library.id, Date.now())) setMissingJust({ libraryId: library.id, id });
           await reloadVisitState(db, selectedId);
         },
@@ -618,9 +671,16 @@ export default function MapScreen() {
   }, [missingJust]);
 
   const changeSharing = (on: boolean) => {
+    track('sharing_switched', { on: on ? 'on' : 'off' });
     setSharingState(on);
     if (!on) setMissingJust(null);
     if (db) saveSharing(db, on).catch(() => {});
+  };
+
+  /** Usage statistics on or off. Off drops anything not sent; turning it off isn't itself tracked. */
+  const changeAnalytics = (on: boolean) => {
+    setAnalyticsOnState(on);
+    if (db) setAnalyticsOn(db, on).catch(() => {});
   };
 
   const toastLibraryTitle = toast ? libraries.find((l) => l.id === toast.libraryId)?.title : undefined;
@@ -658,6 +718,7 @@ export default function MapScreen() {
   };
 
   const openDirections = (library: Library) => {
+    track('directions');
     Linking.openURL(directionsUrl(library)).catch((err) => console.warn('Could not open directions:', err?.message));
   };
 
@@ -762,6 +823,7 @@ export default function MapScreen() {
       finish: request.finish,
       order: request.order,
     };
+    track('walk_planned', { stops: stopBucket(ids.length), finish: request.finish, from: list?.onMap ? 'map' : 'list' });
     const requestId = ++walkRequestRef.current;
     // The straight-line plan straight away; the footpath route replaces it when it arrives.
     updateWalk(sessionFromPlan(base, ids, estimatePlan(start, stops, options)));
@@ -770,6 +832,7 @@ export default function MapScreen() {
     planWalk(start, stops, options)
       .then((plan) => {
         if (requestId !== walkRequestRef.current) return;
+        if (plan.source === 'estimate') track('route_fallback');
         const current = walkRef.current;
         updateWalk({ ...sessionFromPlan(base, ids, plan), walking: current?.walking ?? false });
       })
@@ -777,6 +840,8 @@ export default function MapScreen() {
   };
 
   const clearWalk = () => {
+    const current = walkRef.current;
+    if (current?.walking && !isFinished(current)) track('walk_abandoned', { stops: stopBucket(current.stops.length) });
     walkRequestRef.current++;
     setWalkLoading(false);
     updateWalk(null);
@@ -791,6 +856,7 @@ export default function MapScreen() {
 
   const startWalking = () => {
     if (!walk) return;
+    track('walk_started', { stops: stopBucket(walk.stops.length) });
     updateWalk({ ...walk, walking: true });
     setSelectedId(null);
     if (locationGranted) setFollowUser(true);
@@ -803,6 +869,7 @@ export default function MapScreen() {
     const next = how === 'visited' ? markVisited(current, id) : markSkipped(current, id);
     updateWalk(next);
     if (isFinished(next)) {
+      track('walk_finished', { stops: stopBucket(next.stops.length) });
       if (db) setWalkStreakWeeks(streakFromVisits(await getVisitTimes(db), Date.now()).current);
       return;
     }
@@ -1011,6 +1078,7 @@ export default function MapScreen() {
   // On an app open after the first visit or report (sharingCardReady): nothing is sent before it's seen.
   const showSharingHint = !!seenHints && !seenHints.has('sharing') && !toast && sharingCardReady;
   const showNearby = nearby !== null && !(nearby.kind === 'suggestion' && suggestionDismissed);
+  const showAnalyticsHint = !!seenHints && !seenHints.has('analytics') && !toast && analyticsCardReady && !sharingCardThisRun;
 
   let bottomCard: React.ReactNode = null;
   let tapHintVisible = false;
@@ -1155,6 +1223,17 @@ export default function MapScreen() {
         ]}
       />
     );
+  } else if (showAnalyticsHint) {
+    bottomCard = (
+      <HintCard
+        title={S.analytics.hintTitle}
+        body={S.analytics.hintBody}
+        actions={[
+          { label: S.analytics.turnOff, onPress: () => { seeHint('analytics'); changeAnalytics(false); } },
+          { label: S.analytics.ok, primary: true, onPress: () => seeHint('analytics') },
+        ]}
+      />
+    );
   } else if (showMenuHint) {
     bottomCard = <HintCard body={S.menu.hint} onDismiss={() => seeHint('menu')} />;
   } else if (showNearby && nearby) {
@@ -1165,9 +1244,9 @@ export default function MapScreen() {
         summary={nearbySummary}
         now={now}
         reference={directionReference}
-        onPress={() => nearbyLibrary && focusLibrary(nearbyLibrary)}
+        onPress={() => { track('nearby_card_tapped'); if (nearbyLibrary) focusLibrary(nearbyLibrary); }}
         onLogVisit={() => {}}
-        onDismiss={() => setSuggestionDismissed(true)}
+        onDismiss={() => { track('suggestion_dismissed'); setSuggestionDismissed(true); }}
       />
     );
   }
@@ -1193,6 +1272,21 @@ export default function MapScreen() {
     const timer = setTimeout(() => seeHint('tap_library'), TAP_HINT_MS);
     return () => clearTimeout(timer);
   }, [tapHintVisible, seeHint]);
+
+  // Usage statistics: which screen is showing, and where it was opened from.
+  const screen: AnalyticsScreen = mapKeyOpen ? 'map_key'
+    : visitsOpen ? 'my_visits'
+    : list ? (list.onMap ? 'pick_on_map' : list.draft ? 'planner' : 'nearby_list')
+    : menuOpen ? 'menu'
+    : selectedId ? 'drawer'
+    : walk?.walking ? 'walk'
+    : 'map';
+  const lastScreenRef = useRef<AnalyticsScreen>('map');
+  useEffect(() => {
+    if (screen === lastScreenRef.current) return;
+    track('screen', { screen, from: lastScreenRef.current });
+    lastScreenRef.current = screen;
+  }, [screen]);
 
   const topOffset = insets.top + 8;
   const detailOpenHeight = selectedLibrary && !picking ? drawerHeight : 0;
@@ -1295,6 +1389,7 @@ export default function MapScreen() {
           if (!db) return;
           await deleteVisit(db, visit.id);
           await cancelReport(db, visit.id);
+          track('visit_deleted');
           await reloadVisitState(db, selectedId);
         }}
         onUndoDelete={async (visit) => {
@@ -1308,6 +1403,7 @@ export default function MapScreen() {
           if (!db || !selectedId) return;
           await clearVisits(db, selectedId);
           await cancelSeenReports(db, selectedId);
+          track('history_cleared');
           await reloadVisitState(db, selectedId);
         }}
         onDirections={() => detailLibrary && openDirections(detailLibrary)}
@@ -1367,6 +1463,8 @@ export default function MapScreen() {
         now={now}
         sharing={sharing}
         onSharingChange={changeSharing}
+        analytics={analyticsOn}
+        onAnalyticsChange={changeAnalytics}
         onShowCircles={showCircles}
         onOpenLibrary={openFromVisits}
         onClose={() => setVisitsOpen(false)}
