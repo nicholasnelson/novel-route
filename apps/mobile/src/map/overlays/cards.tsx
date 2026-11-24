@@ -409,6 +409,24 @@ export function CircleRow({ kind, label, area, libraries, detail }: {
   );
 }
 
+/** After picking a place in search: how many libraries are close by, and the nearest (tap to open it). */
+export function SearchPlaceCard({ within, radiusLabel, nearest, onPress }: {
+  within: number;
+  radiusLabel: string;
+  nearest: { title: string; distance: number } | null;
+  onPress?: () => void;
+}) {
+  const styles = useStyles();
+  const title = within > 0 ? S.search.within(S.visits.libraries(within), radiusLabel) : S.search.noneWithin(radiusLabel);
+  const sub = nearest ? S.search.nearest(nearest.title, formatDistance(nearest.distance)) : null;
+  return (
+    <BottomCard onPress={onPress} accessibilityLabel={sub ? `${title}. ${sub}` : title}>
+      <Text style={styles.title}>{title}</Text>
+      {sub && <Text style={styles.sub} numberOfLines={1}>{sub}</Text>}
+    </BottomCard>
+  );
+}
+
 // --- Hint card ---
 
 export function HintCard({ title, body, actions, onDismiss }: {

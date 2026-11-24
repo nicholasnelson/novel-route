@@ -1,5 +1,6 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Mapbox, {
   Camera,
   CircleLayer,
@@ -8,6 +9,7 @@ import Mapbox, {
   LineLayer,
   LocationPuck,
   MapView,
+  MarkerView,
   ShapeSource,
   StyleImport,
   SymbolLayer,
@@ -78,6 +80,9 @@ export type WalkOverlay = {
 /** "Your circles" to draw (docs/ux.md). */
 export type CirclesOverlay = { cleared: GeoCircle | null; reach: GeoCircle | null };
 
+/** A place picked in search: a pin, with a faint ring for "libraries within" (docs/ux.md "Search"). */
+export type SearchPin = { point: LatLng; radiusM: number };
+
 export type LibraryMapHandle = {
   /** Fit the camera around the given points (e.g. the user and a library). */
   frame(points: LatLng[]): void;
@@ -100,6 +105,7 @@ type Props = {
   allLoaded: boolean;
   walk: WalkOverlay | null;
   circles: CirclesOverlay | null;
+  searchPin: SearchPin | null;
   initialCenter: LatLng;
   initialZoom: number;
   followUser: boolean;
@@ -131,6 +137,7 @@ const LibraryMap = forwardRef<LibraryMapHandle, Props>(function LibraryMap(
     allLoaded,
     walk,
     circles,
+    searchPin,
     initialCenter,
     initialZoom,
     followUser,
@@ -276,6 +283,20 @@ const LibraryMap = forwardRef<LibraryMapHandle, Props>(function LibraryMap(
       }),
     }),
     [circles]
+  );
+
+  const searchRing = useMemo<GeoJSON.FeatureCollection<GeoJSON.Polygon>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: searchPin
+        ? [{
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: [circleRing({ center: searchPin.point, radiusM: searchPin.radiusM, libraries: 0 })] },
+        }]
+        : [],
+    }),
+    [searchPin]
   );
 
   // The veil follows the camera (throttled) and extends a full view beyond every edge, so an
@@ -441,6 +462,12 @@ const LibraryMap = forwardRef<LibraryMapHandle, Props>(function LibraryMap(
         />
       </ShapeSource>
 
+      {/* The searched-for place's ring, beneath the markers. */}
+      <ShapeSource id="search-ring" shape={searchRing}>
+        <FillLayer id="search-ring-fill" style={{ fillColor: colors.blue, fillOpacity: 0.06 }} />
+        <LineLayer id="search-ring-line" style={{ lineColor: colors.blue, lineOpacity: 0.6, lineWidth: 2, lineDasharray: [3, 2] }} />
+      </ShapeSource>
+
       {/* A planned walk's route, beneath the markers. */}
       <ShapeSource id="walk-route" shape={walkLines}>
         <LineLayer
@@ -567,6 +594,14 @@ const LibraryMap = forwardRef<LibraryMapHandle, Props>(function LibraryMap(
           }}
         />
       </ShapeSource>
+
+      {searchPin && (
+        <MarkerView coordinate={[searchPin.point.longitude, searchPin.point.latitude]} anchor={{ x: 0.5, y: 0.92 }} allowOverlap>
+          <View pointerEvents="none">
+            <Ionicons name="location" size={38} color={colors.blue} />
+          </View>
+        </MarkerView>
+      )}
     </MapView>
   );
 });

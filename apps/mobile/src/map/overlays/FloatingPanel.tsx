@@ -1,5 +1,5 @@
-import React from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, shadow, makeStyles } from '../../ui/theme';
 
@@ -10,6 +10,8 @@ const MAX_WIDTH = 560;
 /**
  * A panel floating over the map (library details, map key). It sizes to its content, up to the
  * screen minus a margin, and closes on the back gesture or a tap on the visible map around it.
+ * With the keyboard up (the list's search field) it fits in the space above it: the app draws
+ * edge to edge, so the window doesn't shrink for the keyboard by itself.
  */
 export default function FloatingPanel({ visible, onClose, children }: {
   visible: boolean;
@@ -18,6 +20,7 @@ export default function FloatingPanel({ visible, onClose, children }: {
 }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View
@@ -25,7 +28,7 @@ export default function FloatingPanel({ visible, onClose, children }: {
           styles.root,
           {
             paddingTop: insets.top + MARGIN,
-            paddingBottom: insets.bottom + MARGIN,
+            paddingBottom: Math.max(insets.bottom, keyboard) + MARGIN,
             paddingLeft: insets.left + MARGIN,
             paddingRight: insets.right + MARGIN,
           },
@@ -36,6 +39,19 @@ export default function FloatingPanel({ visible, onClose, children }: {
       </View>
     </Modal>
   );
+}
+
+function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return height;
 }
 
 const useStyles = makeStyles((colors) => StyleSheet.create({

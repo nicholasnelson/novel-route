@@ -124,7 +124,47 @@ export function CentreOnMe({ onPress }: { onPress(): void }) {
   );
 }
 
+/** The place picked in search, at the top of the map; ✕ removes its pin (docs/ux.md "Search"). */
+export function SearchChip({ label, onClear }: { label: string; onClear(): void }) {
+  const styles = useStyles();
+  const colors = usePalette();
+  return (
+    <View style={styles.chip}>
+      <Ionicons name="location" size={18} color={colors.blue} />
+      <Text style={styles.chipText} numberOfLines={1}>{label}</Text>
+      <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel={S.search.removePin} hitSlop={10} style={styles.chipClose}>
+        <Ionicons name="close" size={16} color={colors.inkSoft} />
+      </Pressable>
+    </View>
+  );
+}
+
 const useStyles = makeStyles((colors) => StyleSheet.create({
+  chip: {
+    minHeight: TOUCH - 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 14,
+    paddingRight: 6,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+    ...shadow,
+  },
+  chipText: {
+    flex: 1,
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: colors.ink,
+  },
+  chipClose: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

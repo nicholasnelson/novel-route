@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { randomUUID } from 'expo-crypto';
 import { LatLng, Library, Visit, VisitSource, VisitSummary } from '../types';
-import LibraryMap, { CirclesOverlay, LibraryMapHandle, MapRegion, WalkOverlay } from './LibraryMap';
+import LibraryMap, { CirclesOverlay, LibraryMapHandle, MapRegion, SearchPin, WalkOverlay } from './LibraryMap';
+import { librariesAround, Place } from './search';
 import LibraryDetail from './overlays/LibraryDetail';
 import LibraryList, { estimateDraft, Option, RouteRequest, StartChoice, startPointFor, toggleStop, WalkDraft } from './overlays/LibraryList';
 import MapKey from './overlays/MapKey';
@@ -14,6 +15,7 @@ import {
   DirectionReference,
   HintCard,
   NearbyCard,
+  SearchPlaceCard,
   UndoToast,
   WalkArrivedCard,
   WalkDoneCard,
@@ -22,7 +24,7 @@ import {
   WalkPlanCard,
 } from './overlays/cards';
 import { estimatePlan, planWalk } from './routing';
-import { CentreOnMe, MapMenu, StatusPill, StatusPillKind } from './overlays/chrome';
+import { CentreOnMe, MapMenu, SearchChip, StatusPill, StatusPillKind } from './overlays/chrome';
 import { Db } from '../db/db';
 import { getDb } from '../db/database';
 import {
@@ -133,6 +135,8 @@ const ANALYTICS_FLUSH_MS = 15 * 60 * 1000;
 const SLOW_FIRST_LOAD_MS = 1200;
 /** Zoom when a library is picked from the list. */
 const LIST_PICK_ZOOM = 16;
+/** After picking a place in search, the card counts libraries this close to it. */
+const SEARCH_RADIUS_M = 500;
 /** Recent visits shown on the visits screen. */
 const RECENT_VISITS = 5;
 /** Within this distance of you, the middle of the map counts as "where you are" for the list. */
@@ -195,6 +199,8 @@ export default function MapScreen() {
   const [list, setList] = useState<{ start: StartChoice; draft: WalkDraft | null; onMap: boolean } | null>(null);
   const picking = !!list?.draft && list.onMap;
   const [menuOpen, setMenuOpen] = useState(false);
+  /** A suburb, street or address picked in search: pinned on the map until cleared. */
+  const [searchPlace, setSearchPlace] = useState<Place | null>(null);
   /** A planned walk, or one in progress (saved on the phone after every change). */
   const [walk, setWalk] = useState<WalkSession | null>(null);
   const walkRef = useRef<WalkSession | null>(null);
@@ -798,6 +804,21 @@ export default function MapScreen() {
     if (library) mapRef.current?.centerOn(library, LIST_PICK_ZOOM);
   };
 
+  const selectPlace = (place: Place) => {
+    setList(null);
+    setSelectedId(null);
+    setSearchPlace(place);
+    mapRef.current?.centerOn(place.point, place.zoom);
+  };
+  const searchPin = useMemo<SearchPin | null>(
+    () => (searchPlace ? { point: searchPlace.point, radiusM: SEARCH_RADIUS_M } : null),
+    [searchPlace]
+  );
+  const aroundPlace = useMemo(
+    () => (searchPlace ? librariesAround(libraries, searchPlace.point, SEARCH_RADIUS_M) : null),
+    [searchPlace, libraries]
+  );
+
   const updateWalk = (next: WalkSession | null) => {
     walkRef.current = next;
     setWalk(next);
@@ -1167,6 +1188,16 @@ export default function MapScreen() {
     );
   } else if (circlesShown && circles) {
     bottomCard = <CirclesCard cleared={circleStats.cleared} reach={circleStats.reach} onClose={() => setCirclesShown(false)} />;
+  } else if (searchPlace && aroundPlace) {
+    const nearest = aroundPlace.nearest;
+    bottomCard = (
+      <SearchPlaceCard
+        within={aroundPlace.within}
+        radiusLabel={formatDistance(SEARCH_RADIUS_M)}
+        nearest={nearest && { title: nearest.library.title, distance: nearest.distance }}
+        onPress={nearest ? () => openDetail(nearest.library.id) : undefined}
+      />
+    );
   } else if (showLocationExplainer) {
     bottomCard = (
       <HintCard
@@ -1313,6 +1344,7 @@ export default function MapScreen() {
         allLoaded={snapshotReady}
         walk={pickOverlay ?? walkOverlay}
         circles={circlesShown ? circles : null}
+        searchPin={searchPin}
         initialCenter={startCamera.center}
         initialZoom={startCamera.zoom}
         followUser={followUser}
@@ -1327,8 +1359,17 @@ export default function MapScreen() {
         onFollowUserChange={setFollowUser}
       />
 
+      {searchPlace && !picking && (
+        <View style={[styles.searchChip, { top: topOffset + 40, left: insets.left + 10, right: insets.right + 12 + 48 + 10 }]}>
+          <SearchChip
+            label={searchPlace.area ? `${searchPlace.name}, ${searchPlace.area}` : searchPlace.name}
+            onClear={() => setSearchPlace(null)}
+          />
+        </View>
+      )}
+
       {pill && (
-        <View style={[styles.pillSlot, { top: topOffset + 40 }]} pointerEvents="box-none">
+        <View style={[styles.pillSlot, { top: topOffset + 40 + (searchPlace && !picking ? 52 : 0) }]} pointerEvents="box-none">
           <StatusPill kind={pill} onAction={handlePillAction} />
         </View>
       )}
@@ -1446,6 +1487,7 @@ export default function MapScreen() {
         dueOnly={dueOnly}
         onDueOnlyChange={changeDueOnly}
         onSelectLibrary={pickFromList}
+        onSelectPlace={selectPlace}
         onShowRoute={showRoute}
         onClose={() => setList(null)}
       />
@@ -1486,6 +1528,9 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     alignItems: 'center',
   },
   controls: {
+    position: 'absolute',
+  },
+  searchChip: {
     position: 'absolute',
   },
   menuScrim: {

@@ -225,6 +225,24 @@ colour-blind users), but the words stop talking about doors:
   library has been reported seen in the last year, "You were the last to see it, 3 days ago"
   instead of no line (a tester thought the feature had gone).
 
+### 15. Search for a place (2026-11-25)
+
+A tester couldn't find a street on the map to check a library there. Mockup `docs/ux/search-mockup.html`.
+- **Where**: a field at the top of **Nearby libraries** ("Suburb, street or library"), not in the
+  planner. No new button on the map. The keyboard opens only when the field is tapped.
+- **Results** (from the 3rd letter, in place of the list): **Places** from Mapbox's Geocoding API
+  (v6, Australia only, suburbs/streets/addresses, up to 3, asked 300 ms after typing stops) and
+  **Libraries** matched by name on the phone (every typed word starts a word of the name; up to 5,
+  nearest to the list's start point first), so library search works offline. Offline or on a
+  Mapbox error, a line says suburbs and streets can't be searched; libraries still can.
+- **Picking a place** closes the list and flies the map there (suburb 14; street and address 15, so the whole ring fits)
+  with a blue pin and a faint 500 m ring. A chip at the top ("Neutral Street, North Sydney", ✕
+  removes the pin) and a bottom card ("4 libraries within 500 m · Nearest: …, 120 m"; tap opens
+  the nearest library). The pin isn't saved when the app closes. Picking a library opens its
+  drawer, as tapping a list row does.
+- **Privacy**: only the typed text goes to Mapbox, never your position (no `proximity`); the
+  privacy policy's Mapbox row says so. Code: `src/map/search.ts`, `overlays/Search.tsx`.
+
 ## Later (not in this pass)
 
 - Route planning on the device along streets (offline OpenStreetMap routing): weeks of work and large downloads for a nicer line; the Mapbox route covers it online.

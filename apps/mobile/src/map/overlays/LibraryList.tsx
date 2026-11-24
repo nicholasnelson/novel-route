@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { distanceMeters } from '@novel-route/shared';
 import FloatingPanel from './FloatingPanel';
 import { MarkerIcon, PrimaryButton } from './cards';
+import { SearchField, SearchResults } from './Search';
+import { isSearchable, Place } from '../search';
 import { LatLng, Library, VisitSummary } from '../../types';
 import { describeLastVisit, freshnessFor } from '../../store/freshness';
 import { isDue } from '../../store/nearby';
@@ -82,6 +84,8 @@ type Props = {
   dueOnly: boolean;
   onDueOnlyChange(dueOnly: boolean): void;
   onSelectLibrary(id: string): void;
+  /** A suburb, street or address picked from the search results. */
+  onSelectPlace(place: Place): void;
   onShowRoute(request: RouteRequest): void;
   onClose(): void;
 };
@@ -111,12 +115,16 @@ function ListContent({
   dueOnly,
   onDueOnlyChange,
   onSelectLibrary,
+  onSelectPlace,
   onShowRoute,
   onClose,
 }: Props) {
   const styles = useStyles();
   const colors = usePalette();
   const planning = draft !== null;
+  // Search is in the plain list only, not while planning (docs/ux.md "Search").
+  const [query, setQuery] = useState('');
+  const searching = !planning && isSearchable(query);
   const [choosingStart, setChoosingStart] = useState(false);
   const [pickingLibrary, setPickingLibrary] = useState(false);
   const startLibrary = start.kind === 'library' ? libraries.find((l) => l.id === start.libraryId) ?? null : null;
@@ -274,7 +282,9 @@ function ListContent({
         </Pressable>
       </View>
 
-      {!planning && start.kind === 'map' && you && (
+      {!planning && <SearchField value={query} onChange={setQuery} />}
+
+      {!planning && !searching && start.kind === 'map' && you && (
         <Text style={styles.note}>
           <Text style={styles.link} onPress={() => onStartChange({ kind: 'you' })} accessibilityRole="link">{S.list.nearMe}</Text>
         </Text>
@@ -322,6 +332,17 @@ function ListContent({
       )}
       {pickingLibrary && <Text style={styles.note}>{S.planner.pickLibrary}</Text>}
 
+      {searching ? (
+        <SearchResults
+          query={query}
+          libraries={libraries}
+          summaries={summaries}
+          now={now}
+          from={startPoint}
+          onSelectPlace={onSelectPlace}
+          onSelectLibrary={onSelectLibrary}
+        />
+      ) : (<>
       <View style={styles.tools}>
         <View style={[styles.segments, styles.toolSegments]} accessibilityRole="radiogroup">
           {([false, true] as const).map((due) => (
@@ -389,6 +410,7 @@ function ListContent({
           <PrimaryButton label={S.planner.title} icon="git-network-outline" onPress={onBeginPlanning} />
         )}
       </View>
+      </>)}
     </View>
   );
 }

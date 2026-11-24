@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place search mockup</title>
+<style>
+  /* Colours from apps/mobile/src/ui/theme.ts; layout as docs/ux/planner-v2-mockup.html */
+  :root {
+    --paper: #fbf8f1; --card: #fffdf8; --ink: #1d2721; --soft: #5b665f; --line: #e7e0d0;
+    --green: #1f8f3a; --tint: #eef3ee; --tile: #f1eee6; --amber: #e9a23b; --amber-deep: #b9721a;
+    --hint: #24432f; --shadow: 0 8px 18px rgba(20, 32, 26, 0.18);
+    --serif: "Noto Serif", Georgia, serif;
+    --sans: Roboto, system-ui, "Segoe UI", sans-serif;
+  }
+  body { margin: 0; background: #e8e3d8; font-family: var(--sans); color: var(--ink); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 16px 4px; }
+  h1 { font-family: var(--serif); margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0 0 6px; color: var(--soft); max-width: 62em; line-height: 1.5; }
+  .screens { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
+  .screen { width: 300px; }
+  .screen h3 { font-size: 15px; margin: 0 0 4px; }
+  .screen .note { font-size: 13px; color: var(--soft); margin: 0 0 10px; min-height: 7.2em; line-height: 1.4; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-right: 4px; background: #d6ecd9; color: #17652b; }
+  .tag.now { background: #ddd8cc; color: #4b4a44; }
+  .hl { outline: 2px dashed #e0782f; outline-offset: 3px; border-radius: 12px; }
+  svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.125em; flex: none; }
+
+  /* A 360 x 800 dp phone, drawn at 300 x 667. */
+  .phone { width: 300px; height: 667px; border-radius: 34px; background: #111; padding: 8px; box-shadow: 0 18px 44px rgba(0,0,0,.25); box-sizing: border-box; }
+  .vp { position: relative; width: 100%; height: 100%; border-radius: 27px; overflow: hidden; background: #f4f1e9; font-size: 13px; }
+  svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scrim { position: absolute; inset: 0; background: rgba(20,30,25,.28); z-index: 1; }
+  .pin { position: absolute; width: 22px; height: 30px; z-index: 1; }
+  .fab { position: absolute; right: 7px; top: 51px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(20,32,26,.2); display: grid; place-items: center; font-size: 18px; z-index: 2; }
+
+  /* Panel (FloatingPanel / LibraryList.tsx) */
+  .panel { position: absolute; left: 10px; right: 10px; top: 34px; bottom: 30px; background: var(--paper); border-radius: 22px; box-shadow: var(--shadow); padding: 14px 14px 0; overflow: hidden; z-index: 2; display: flex; flex-direction: column; }
+  .phead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .phead h4 { font-family: var(--serif); font-size: 19px; margin: 0; }
+  .x { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-size: 15px; flex: none; }
+  .nearme { color: var(--green); font-weight: 600; font-size: 12px; margin-top: 4px; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; height: 38px; padding: 0 10px; margin-top: 11px; font-size: 13px; }
+  .search.focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(31,143,58,.18); }
+  .search svg { color: var(--soft); font-size: 16px; }
+  .search .ph { color: #98a19b; flex: 1; }
+  .search .typed { flex: 1; }
+  .search .typed::after { content: ""; display: inline-block; width: 1.5px; height: 15px; background: var(--green); vertical-align: -3px; margin-left: 1px; }
+  .seg { display: flex; background: var(--tile); border-radius: 999px; padding: 3px; margin: 10px 0 6px; }
+  .seg span { flex: 1; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--soft); }
+  .seg span.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .list { flex: 1; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .item img { width: 20px; height: 27px; flex: none; }
+  .item .grow { flex: 1; min-width: 0; }
+  .item b { display: block; font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item b mark { background: none; color: inherit; font-weight: 700; }
+  .item small { color: var(--soft); font-size: 11px; }
+  .dist { text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+  .dist svg { color: var(--green); }
+  .placeicon { width: 20px; height: 27px; display: grid; place-items: center; color: var(--green); font-size: 17px; flex: none; }
+  .section { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--soft); margin: 12px 0 2px; }
+  .foot { margin: 0 -14px; padding: 10px 14px 14px; background: var(--paper); border-top: 1px solid var(--line); }
+  .btn { height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 13.5px; background: var(--green); color: #fff; }
+  .empty { color: var(--soft); font-size: 12.5px; line-height: 1.45; padding: 14px 2px; }
+
+  /* Map after picking a place */
+  .searchpin { position: absolute; z-index: 2; color: #2f7ae5; font-size: 30px; }
+  .ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 2px dashed rgba(47,122,229,.5); background: rgba(47,122,229,.06); }
+  .chip { position: absolute; top: 48px; left: 10px; right: 52px; background: #fff; border-radius: 999px; height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 12px; box-shadow: 0 3px 8px rgba(20,32,26,.2); font-size: 13px; font-weight: 600; z-index: 2; }
+  .chip svg.pinicon { color: #2f7ae5; font-size: 16px; }
+  .chip .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip .xs { width: 24px; height: 24px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; font-size: 12px; color: var(--soft); }
+  .bcard { position: absolute; left: 8px; right: 8px; bottom: 22px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; z-index: 2; }
+  .bcard .t { font-family: var(--serif); font-size: 15px; }
+  .bcard .s { color: var(--soft); font-size: 12px; margin-top: 3px; }
+
+  table.words { border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 14px; }
+  table.words th, table.words td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+  table.words th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-pinfill" viewBox="0 0 24 24"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" fill="currentColor" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="10" r="2.6" fill="#fff" stroke="none"/></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3L5 21M16 3l3 18M12 4v3M12 11v3M12 18v2"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18zM4 4l16 16"/></symbol>
+</svg>
+
+<header>
+  <h1>Search for a place: proposal</h1>
+  <p>
+    A tester wanted to check a library on a street they'd walked past, but couldn't find the street on the map. This adds
+    <b>one search field at the top of Nearby libraries</b>. The map itself doesn't change. Dashed orange outlines mark what's new.
+    The libraries shown are real ones near Neutral Bay. Distances are examples.
+  </p>
+</header>
+
+<div class="screens">
+
+  <!-- 1. List with search field -->
+  <div class="screen">
+    <h3><span class="tag">New</span> Nearby libraries, with search</h3>
+    <p class="note">The search field goes above All / To visit. It's always there, but it doesn't open the keyboard by itself, so the list works just as it does now until you tap the field.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651" aria-hidden="true"><rect width="284" height="651" fill="#f4f1e9"/><g stroke="#d6dbe7" stroke-width="9"><path d="M0 120H284M0 260H284M0 400H284M0 540H284"/><path d="M50 0V651M150 0V651M240 0V651"/></g></svg>
+      <div class="scrim"></div>
+      <div class="panel">
+        <div class="phead"><h4>Nearby libraries</h4><div class="x"><svg class="i"><use href="#i-close"/></svg></div></div>
+        <div class="search hl"><svg class="i"><use href="#i-search"/></svg><span class="ph">Suburb, street or library</span></div>
+        <div class="seg"><span class="on">All</span><span>To visit</span></div>
+        <div class="list">
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-recent@3x.png" alt=""><div class="grow"><b>Books on Oaks</b><small>Visited 4 days ago</small></div><div class="dist">240 m<svg class="i" style="transform:rotate(40deg)"><use href="#i-up"/></svg></div></div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt=""><div class="grow"><b>The Bus Stop</b><small>Not visited yet</small></div><div class="dist">410 m<svg class="i" style="transform:rotate(200deg)"><use href="#i-up"/></svg></div></div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-old@3x.png" alt=""><div class="grow"><b>Illiliwa Lane Library</b><small>Visited 2 months ago</small></div><div class="dist">690 m<svg class="i" style="transform:rotate(300deg)"><use href="#i-up"/></svg></div></div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt=""><div class="grow"><b>May Gibbs' Nutcote</b><small>Not visited yet</small></div><div class="dist">920 m<svg class="i" style="transform:rotate(150deg)"><use href="#i-up"/></svg></div></div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt=""><div class="grow"><b>Falcon St. Street Library North Sydney</b><small>Not visited yet</small></div><div class="dist">1.1 km<svg class="i" style="transform:rotate(260deg)"><use href="#i-up"/></svg></div></div>
+        </div>
+        <div class="foot"><div class="btn"><svg class="i"><use href="#i-route"/></svg>Plan a walk</div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2. Typing -->
+  <div class="screen">
+    <h3><span class="tag">New</span> Typing "neutral"</h3>
+    <p class="note">From the third letter, the results replace the list. <b>Places</b> (suburbs, streets, addresses in Australia) come from Mapbox. <b>Libraries</b> are matched by name on the phone, so they show up even offline. ✕ in the field clears it and brings the list back.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651" aria-hidden="true"><rect width="284" height="651" fill="#f4f1e9"/><g stroke="#d6dbe7" stroke-width="9"><path d="M0 120H284M0 260H284M0 400H284M0 540H284"/><path d="M50 0V651M150 0V651M240 0V651"/></g></svg>
+      <div class="scrim"></div>
+      <div class="panel">
+        <div class="phead"><h4>Nearby libraries</h4><div class="x"><svg class="i"><use href="#i-close"/></svg></div></div>
+        <div class="search focus"><svg class="i"><use href="#i-search"/></svg><span class="typed">neutral</span><svg class="i"><use href="#i-close"/></svg></div>
+        <div class="list hl" style="margin-top:6px">
+          <div class="section">PLACES</div>
+          <div class="item"><div class="placeicon"><svg class="i"><use href="#i-pin"/></svg></div><div class="grow"><b><mark>Neutral</mark> Bay</b><small>Suburb · NSW 2089</small></div></div>
+          <div class="item"><div class="placeicon"><svg class="i"><use href="#i-road"/></svg></div><div class="grow"><b><mark>Neutral</mark> Street</b><small>North Sydney NSW</small></div></div>
+          <div class="item"><div class="placeicon"><svg class="i"><use href="#i-road"/></svg></div><div class="grow"><b><mark>Neutral</mark> Bay Wharf Road</b><small>Neutral Bay NSW</small></div></div>
+          <div class="section">LIBRARIES</div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt=""><div class="grow"><b><mark>Neutral</mark> Bay Uniting Community Garden</b><small>Not visited yet</small></div><div class="dist">6.8 km</div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3. Picked a place -->
+  <div class="screen">
+    <h3><span class="tag">New</span> After picking "Neutral Street"</h3>
+    <p class="note">The list closes and the map flies there at street level, with a blue pin on the spot. A chip at the top says where you are. ✕ on the chip removes the pin. Tapping a library works as usual. Picking a <b>library</b> instead opens its drawer, as tapping a row does now.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651" aria-hidden="true"><rect width="284" height="651" fill="#f4f1e9"/><g stroke="#d6dbe7" stroke-width="9"><path d="M0 150H284M0 330H284M0 500H284"/><path d="M70 0V651M200 0V651"/></g><g stroke="#e6e2d6" stroke-width="4"><path d="M0 240H284M0 420H284M135 0V651"/></g><rect x="210" y="360" width="74" height="60" fill="#dfeccf"/><text x="140" y="322" font-size="10" fill="#8a8f9a" text-anchor="middle" font-family="Roboto, sans-serif">Neutral St</text></svg>
+      <div class="ring" style="left:60px;top:255px"></div>
+      <div class="searchpin" style="left:120px;top:300px"><svg class="i" style="stroke:none"><use href="#i-pinfill"/></svg></div>
+      <img class="pin" style="left:165px;top:270px" src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt="">
+      <img class="pin" style="left:62px;top:385px" src="../../apps/mobile/assets/markers/marker-large-recent@3x.png" alt="">
+      <img class="pin" style="left:230px;top:180px" src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt="">
+      <img class="pin" style="left:30px;top:120px" src="../../apps/mobile/assets/markers/marker-large-old@3x.png" alt="">
+      <div class="chip hl"><svg class="i pinicon"><use href="#i-pin"/></svg><span class="grow">Neutral Street, North Sydney</span><span class="xs"><svg class="i"><use href="#i-close"/></svg></span></div>
+      <div class="fab"><svg class="i"><use href="#i-menu"/></svg></div>
+      <div class="bcard hl"><div class="t">4 libraries within 500 m</div><div class="s">Nearest: The Bus Stop, 120 m</div></div>
+    </div></div>
+  </div>
+
+  <!-- 4. Nothing found / offline -->
+  <div class="screen">
+    <h3><span class="tag">New</span> Offline, or nothing found</h3>
+    <p class="note">With no connection, only libraries are searched, and a line says places need the internet. If nothing matches at all, it says so and suggests checking the spelling. No pop-ups either way.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651" aria-hidden="true"><rect width="284" height="651" fill="#f4f1e9"/><g stroke="#d6dbe7" stroke-width="9"><path d="M0 120H284M0 260H284M0 400H284M0 540H284"/><path d="M50 0V651M150 0V651M240 0V651"/></g></svg>
+      <div class="scrim"></div>
+      <div class="panel">
+        <div class="phead"><h4>Nearby libraries</h4><div class="x"><svg class="i"><use href="#i-close"/></svg></div></div>
+        <div class="search focus"><svg class="i"><use href="#i-search"/></svg><span class="typed">nutcote</span><svg class="i"><use href="#i-close"/></svg></div>
+        <div class="list" style="margin-top:6px">
+          <div class="section">LIBRARIES</div>
+          <div class="item"><img src="../../apps/mobile/assets/markers/marker-large-never@3x.png" alt=""><div class="grow"><b>May Gibbs' <mark>Nutcote</mark></b><small>Not visited yet</small></div><div class="dist">920 m</div></div>
+          <div class="empty hl" style="display:flex;gap:7px"><svg class="i" style="font-size:16px;margin-top:1px"><use href="#i-cloud"/></svg><span>You're offline, so suburbs and streets can't be searched. Libraries still can.</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<div class="screens">
+  <div class="screen" style="width:900px;max-width:100%">
+    <h3>Details</h3>
+    <table class="words" style="margin-top:8px">
+      <tr><th>What</th><th>Proposed</th></tr>
+      <tr><td>Where</td><td>Top of Nearby libraries only (not in the planner while picking stops). No new button on the map. The menu label stays "Nearby libraries".</td></tr>
+      <tr><td>Places</td><td>Mapbox geocoding, limited to Australia: suburbs, streets and addresses. Up to 3 results. The request is sent 300 ms after you stop typing, and only from the 3rd letter.</td></tr>
+      <tr><td>What leaves the phone</td><td>Only the text you type, sent to Mapbox. Your location isn't sent with it. The privacy policy gets one line about this.</td></tr>
+      <tr><td>Libraries</td><td>Name match on the phone against the cached libraries (about 6,100). Up to 5 results, nearest first.</td></tr>
+      <tr><td>The blue pin</td><td>Stays until you ✕ the chip or search again. It isn't saved when the app closes. Nearby libraries then opens "Around the map centre", with "Near me" to switch back, as now.</td></tr>
+      <tr><td>Cost</td><td>Mapbox free tier: 100,000 searches a month.</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>
