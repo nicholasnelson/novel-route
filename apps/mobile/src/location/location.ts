@@ -58,6 +58,19 @@ export async function getCurrentPosition(): Promise<PositionFix | null> {
   }
 }
 
+/** A new high-accuracy fix (never a cached one), or null after `timeoutMs`. */
+export async function getFreshPosition(timeoutMs: number): Promise<PositionFix | null> {
+  try {
+    const location = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+    return location ? toFix(location) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function watchPosition(
   callback: (fix: PositionFix) => void
 ): Promise<Location.LocationSubscription> {

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a missing library mockup</title>
+<style>
+  /* Colours from apps/mobile/src/ui/theme.ts; layout as docs/ux/walk-mode-mockup.html */
+  :root {
+    --paper: #fbf8f1; --card: #fffdf8; --ink: #1d2721; --soft: #5b665f; --line: #e7e0d0;
+    --green: #1f8f3a; --tint: #eef3ee; --tile: #f1eee6; --amber: #e9a23b;
+    --hint: #24432f; --shadow: 0 8px 18px rgba(20, 32, 26, 0.18);
+    --serif: "Noto Serif", Georgia, serif;
+    --sans: Roboto, system-ui, "Segoe UI", sans-serif;
+  }
+  body { margin: 0; background: #e8e3d8; font-family: var(--sans); color: var(--ink); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 16px 4px; }
+  h1 { font-family: var(--serif); margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0 0 6px; color: var(--soft); max-width: 62em; line-height: 1.5; }
+  .screens { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
+  .screen { width: 300px; }
+  .screen h3 { font-size: 15px; margin: 0 0 4px; }
+  .screen .note { font-size: 13px; color: var(--soft); margin: 0 0 10px; min-height: 5.8em; line-height: 1.4; }
+  .hl { outline: 2px dashed #e0782f; outline-offset: 3px; border-radius: 10px; }
+  svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.125em; flex: none; }
+
+  .phone { width: 300px; height: 667px; border-radius: 34px; background: #111; padding: 8px; box-shadow: 0 18px 44px rgba(0,0,0,.25); box-sizing: border-box; }
+  .vp { position: relative; width: 100%; height: 100%; border-radius: 27px; overflow: hidden; background: #f4f1e9; font-size: 13px; }
+  .vp svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scrim { position: absolute; inset: 0; background: rgba(20,30,25,.28); z-index: 2; }
+
+  .dial { position: absolute; right: 7px; top: 51px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 3; }
+  .fab { width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(20,32,26,.2); display: grid; place-items: center; color: var(--ink); font-size: 18px; }
+  .dpill { display: flex; align-items: center; gap: 9px; background: #fff; border-radius: 999px; padding: 0 9px 0 14px; height: 36px; font-size: 13px; font-weight: 600; box-shadow: 0 3px 8px rgba(20,32,26,.2); white-space: nowrap; }
+  .dpill svg { font-size: 18px; }
+
+  .card { position: absolute; left: 8px; right: 8px; bottom: 22px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 11px 12px 12px; z-index: 3; }
+  .row { display: flex; gap: 9px; align-items: flex-start; }
+  .grow { flex: 1; min-width: 0; }
+  .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--green); }
+  .card .title { font-family: var(--serif); font-size: 15px; line-height: 1.22; }
+  .card .sub { color: var(--soft); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+  .bigicon { width: 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--green); display: grid; place-items: center; font-size: 18px; flex: none; }
+  .btns { display: flex; gap: 7px; margin-top: 11px; }
+  .btn { flex: 1; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 13.5px; }
+  .btn.primary { background: var(--green); color: #fff; }
+  .btn.ghost { background: var(--tint); color: var(--ink); }
+  .btn.round { flex: 0 0 38px; padding: 0; }
+
+  /* System camera, drawn roughly */
+  .camera { position: absolute; inset: 0; background: #0d0d0d; }
+  .viewfinder { position: absolute; left: 0; right: 0; top: 60px; bottom: 150px; background: linear-gradient(#7aa0c0, #9fb8a4 55%, #6f8a5c); overflow: hidden; }
+  .shutter { position: absolute; left: 50%; bottom: 52px; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; border: 4px solid #fff; box-sizing: border-box; }
+  .shutter::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #fff; }
+
+  /* Email app draft, drawn roughly as Gmail */
+  .mail { position: absolute; inset: 0; background: #fff; font-size: 12.5px; padding-top: 34px; }
+  .mailbar { display: flex; align-items: center; gap: 14px; padding: 8px 14px; font-size: 18px; color: #444; }
+  .mailbar .sp { flex: 1; }
+  .field { display: flex; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #eee; color: #222; }
+  .field span { color: #777; width: 48px; flex: none; }
+  .body { padding: 12px 14px; line-height: 1.45; color: #222; white-space: pre-wrap; font-size: 12px; }
+  .attach { margin: 0 14px; border: 1px solid #ddd; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 6px; }
+  .thumb { width: 44px; height: 44px; border-radius: 4px; background: linear-gradient(#9fb8a4, #6f8a5c); position: relative; overflow: hidden; }
+  .attach small { color: #777; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Add a missing library</h1>
+  <p>Street Library Australia's find page asks people to email a photo and the location of unregistered libraries to <b>mel@streetlibrary.org.au</b>. This flow does the work: take a photo, and the app opens your email app with the photo attached and the coordinates filled in. Nothing is sent until you press Send there. The card follows the "no modal prompts" rule.</p>
+</header>
+
+<div class="screens">
+
+  <!-- 1. Menu -->
+  <div class="screen">
+    <h3>1. Menu: new "Add a missing library" item</h3>
+    <p class="note">Added below My visits, with a camera icon. It's also in the map key (?) next to Send feedback, so people who look for help can find it.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651"><rect width="284" height="651" fill="#eef0e6"/><path d="M0 220 L284 190 M0 430 L284 470 M90 0 L120 651 M200 0 L180 651" stroke="#fff" stroke-width="10"/></svg>
+      <div class="scrim"></div>
+      <div class="dial">
+        <div class="fab"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+        <div class="dpill">Nearby libraries <svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
+        <div class="dpill">Plan a walk <svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v4a4 4 0 0 0 4 4h6"/></svg></div>
+        <div class="dpill">My visits <svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/></svg></div>
+        <div class="dpill hl">Add a missing library <svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <div class="fab">?</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2. Intro card -->
+  <div class="screen">
+    <h3>2. Card says what will happen</h3>
+    <p class="note">A bottom card (not a dialog) explains it first, including that your location goes in the email. "Take photo" asks for camera permission the first time.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651"><rect width="284" height="651" fill="#eef0e6"/><path d="M0 220 L284 190 M0 430 L284 470 M90 0 L120 651 M200 0 L180 651" stroke="#fff" stroke-width="10"/><circle cx="142" cy="330" r="9" fill="#2f7ae5" stroke="#fff" stroke-width="3"/></svg>
+      <div class="card hl">
+        <div class="row">
+          <div class="bigicon"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <div class="grow">
+            <div class="kicker">ADD A MISSING LIBRARY</div>
+            <div class="title">Found one that isn't on the map?</div>
+            <div class="sub">Take a photo of it. We'll start an email to Street Library Australia with the photo and where you are, so they can add it. You can check it before sending.</div>
+          </div>
+        </div>
+        <div class="btns">
+          <div class="btn ghost">Cancel</div>
+          <div class="btn primary"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2b. Already on the map -->
+  <div class="screen">
+    <h3>2b. Same card if one is already here</h3>
+    <p class="note">If a mapped library is within 30 m, the card asks about it first, so we don't send Mel duplicates. "That's it" opens its drawer; "No, a different one" carries on to the camera.</p>
+    <div class="phone"><div class="vp">
+      <svg class="map" viewBox="0 0 284 651"><rect width="284" height="651" fill="#eef0e6"/><path d="M0 220 L284 190 M0 430 L284 470 M90 0 L120 651 M200 0 L180 651" stroke="#fff" stroke-width="10"/><circle cx="142" cy="330" r="9" fill="#2f7ae5" stroke="#fff" stroke-width="3"/><rect x="156" y="300" width="14" height="12" rx="2" fill="#e9a23b"/><rect x="161.5" y="312" width="3" height="12" fill="#7a5a32"/></svg>
+      <div class="card hl">
+        <div class="row">
+          <div class="bigicon"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <div class="grow">
+            <div class="kicker">ADD A MISSING LIBRARY</div>
+            <div class="title">Is it Lygon Street Little Library?</div>
+            <div class="sub">That one's already on the map, 12 m from you.</div>
+          </div>
+        </div>
+        <div class="btns">
+          <div class="btn ghost">That's it</div>
+          <div class="btn primary">No, a different one</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3. Camera -->
+  <div class="screen">
+    <h3>3. The phone's own camera</h3>
+    <p class="note">The usual camera app opens (no camera screen of our own). When the photo is taken, the app takes a fresh GPS fix (up to 15 s, then the map's last position).</p>
+    <div class="phone"><div class="vp">
+      <div class="camera">
+        <div class="viewfinder">
+          <svg viewBox="0 0 284 440" style="width:100%;height:100%"><rect x="102" y="120" width="80" height="90" rx="6" fill="#b5462e"/><path d="M96 124 L142 92 L188 124 Z" fill="#7a2c1d"/><rect x="112" y="135" width="60" height="62" fill="#f3e9d2"/><path d="M118 150h48M118 168h48M118 186h48" stroke="#5a7aa8" stroke-width="7"/><rect x="134" y="210" width="16" height="200" fill="#6b4a2a"/></svg>
+        </div>
+        <div class="shutter"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 4. Email draft -->
+  <div class="screen">
+    <h3>4. Email draft, ready to send</h3>
+    <p class="note">The email app opens with everything filled in and the photo attached. You can add a note (an address, the keeper's name) before pressing Send.</p>
+    <div class="phone"><div class="vp">
+      <div class="mail">
+        <div class="mailbar"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><b style="font-size:15px;font-weight:500">Compose</b><span class="sp"></span><svg class="i" viewBox="0 0 24 24"><path d="M21 4L10 14M21 4l-7 17-4-7-7-4z"/></svg></div>
+        <div class="field"><span>From</span>you@example.com</div>
+        <div class="field"><span>To</span>mel@streetlibrary.org.au</div>
+        <div class="field"><b style="font-weight:500">New street library to add to the map</b></div>
+        <div class="body">Hi Mel,
+
+I found a street library that isn't on the Street Library map. A photo of it is attached.
+
+Location: -37.79876, 144.96712 (within about 8 m)
+Map: https://maps.google.com/?q=-37.79876,144.96712
+Photo taken: 30 October 2026, 3:42 pm
+
+Thanks!
+
+Sent from Novel Route</div>
+        <div class="attach"><div class="thumb"></div><div>library.jpg<small>1.8 MB</small></div></div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<header>
+  <p><b>Edge cases.</b> Location off or no fix: the email still opens, with "Location: couldn't get a GPS fix, please add the address" in place of the coordinates. No email app: an alert gives Mel's address. Cancel the camera: the card stays so you can try again.</p>
+  <p><b>Privacy.</b> This is the one time your location leaves the phone in an email, and only when you send it. The privacy policy gets a new row: "Street Library Australia, by email (only if you choose Add a missing library): the photo, where it was taken, and your email address."</p>
+  <p><b>Build.</b> Needs two new native modules (expo-image-picker for the camera, expo-mail-composer, because a mailto: link can't attach a photo), and new camera permission, in a new build (1.3.0).</p>
+</header>
+</body>
+</html>

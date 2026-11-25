@@ -352,6 +352,50 @@ export function WalkDoneCard({ visited, streakWeeks, onDone }: { visited: number
   );
 }
 
+// --- Add a missing library ---
+
+/**
+ * Explains the photo-and-email report before the camera opens. With `mapped`, a library already on
+ * the map is right here, so it asks whether that's the one first.
+ */
+export function AddMissingCard({ mapped, busy, onTakePhoto, onCancel, onThatsIt }: {
+  mapped: { title: string; distance: string } | null;
+  busy: boolean;
+  onTakePhoto(): void;
+  onCancel(): void;
+  onThatsIt(): void;
+}) {
+  const styles = useStyles();
+  const colors = usePalette();
+  return (
+    <BottomCard>
+      <View style={styles.row}>
+        <View style={styles.cameraBadge}>
+          <Ionicons name="camera-outline" size={18} color={colors.green} />
+        </View>
+        <View style={styles.grow}>
+          <Text style={styles.kicker}>{S.addMissing.kicker}</Text>
+          <Text style={styles.title}>{mapped ? S.addMissing.isItThis(mapped.title) : S.addMissing.title}</Text>
+          <Text style={styles.sub}>{mapped ? S.addMissing.alreadyHere(mapped.distance) : S.addMissing.body}</Text>
+        </View>
+      </View>
+      <View style={styles.buttons}>
+        {mapped ? (
+          <>
+            <SecondaryButton label={S.addMissing.thatsIt} onPress={onThatsIt} style={styles.flex} />
+            <PrimaryButton label={S.addMissing.different} onPress={onTakePhoto} disabled={busy} style={styles.flex} />
+          </>
+        ) : (
+          <>
+            <SecondaryButton label={S.addMissing.cancel} onPress={onCancel} style={styles.flex} />
+            <PrimaryButton label={S.addMissing.takePhoto} icon="camera-outline" onPress={onTakePhoto} disabled={busy} style={styles.flex} />
+          </>
+        )}
+      </View>
+    </BottomCard>
+  );
+}
+
 function RoundButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress(): void }) {
   const styles = useStyles();
   const colors = usePalette();
@@ -628,6 +672,14 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     flex: 1,
     fontSize: 13.5,
     color: colors.ink,
+  },
+  cameraBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.greenTint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   roundButton: {
     width: TOUCH - 4,

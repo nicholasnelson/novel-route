@@ -11,6 +11,7 @@ import LibraryList, { estimateDraft, Option, RouteRequest, StartChoice, startPoi
 import MapKey from './overlays/MapKey';
 import YourVisits, { RecentVisit } from './overlays/YourVisits';
 import {
+  AddMissingCard,
   CirclesCard,
   DirectionReference,
   HintCard,
@@ -40,6 +41,7 @@ import {
 } from '@novel-route/shared';
 import { hasSnapshot, isConnectionError, refreshSnapshot, tileFor, refreshTiles } from '../data/librarySync';
 import { reportOnce } from '../monitoring/sentry';
+import { mappedLibraryHere, photographMissingLibrary } from '../missingLibrary';
 import { getAllLibraries, getLoadedTiles } from '../store/libraryStore';
 import {
   clearVisits,
@@ -230,6 +232,9 @@ export default function MapScreen() {
    */
   const [analyticsCardReady, setAnalyticsCardReady] = useState(false);
   const [sharingCardThisRun, setSharingCardThisRun] = useState(false);
+  /** The "Add a missing library" card; `mappedId` is a library already on the map right here. */
+  const [addMissing, setAddMissing] = useState<{ mappedId: string | null } | null>(null);
+  const [addMissingBusy, setAddMissingBusy] = useState(false);
   const [suggestionDismissed, setSuggestionDismissed] = useState(false);
   const [toast, setToast] = useState<Visit | null>(null);
   const [region, setRegion] = useState<MapRegion | null>(null);
@@ -986,6 +991,24 @@ export default function MapScreen() {
     return { target: t.target, walkLeft: t.remaining as number | null, straightLine };
   }, [walk, walkNextId, walkNextLibrary, location, position?.accuracy]);
 
+  const openAddMissing = () => {
+    const mapped = location ? mappedLibraryHere(libraries, location, position?.accuracy ?? null) : null;
+    setSelectedId(null);
+    setAddMissing({ mappedId: mapped?.library.id ?? null });
+  };
+
+  const takeMissingLibraryPhoto = async () => {
+    setAddMissingBusy(true);
+    try {
+      // Cancelled at the camera: keep the card (without the "Is it this one?" question) for another try.
+      setAddMissing((await photographMissingLibrary(position)) ? null : { mappedId: null });
+    } catch {
+      Alert.alert('Something went wrong', 'Couldn’t open the camera or your email app. Please try again.');
+    } finally {
+      setAddMissingBusy(false);
+    }
+  };
+
   const openVisits = async () => {
     if (!db) return;
     const [times, recent] = await Promise.all([getVisitTimes(db), getRecentVisits(db, RECENT_VISITS)]);
@@ -1127,6 +1150,20 @@ export default function MapScreen() {
   } else if (selectedLibrary) {
     // The drawer shows it.
     bottomCard = null;
+  } else if (addMissing) {
+    const mapped = addMissing.mappedId ? libraryById(addMissing.mappedId) : null;
+    bottomCard = (
+      <AddMissingCard
+        mapped={mapped && location ? {
+          title: mapped.title,
+          distance: formatDistance(distanceMeters(location.latitude, location.longitude, mapped.latitude, mapped.longitude)),
+        } : null}
+        busy={addMissingBusy}
+        onTakePhoto={takeMissingLibraryPhoto}
+        onCancel={() => setAddMissing(null)}
+        onThatsIt={() => { setAddMissing(null); if (mapped) selectLibrary(mapped.id); }}
+      />
+    );
   } else if (walk && walk.walking && isFinished(walk)) {
     bottomCard = <WalkDoneCard visited={walk.done.length} streakWeeks={walkStreakWeeks} onDone={clearWalk} />;
   } else if (walk && walkArrivedId) {
@@ -1389,6 +1426,7 @@ export default function MapScreen() {
             onNearby={() => { setMenuOpen(false); setList({ start: defaultStart(), draft: null, onMap: false }); }}
             onPlanWalk={() => { setMenuOpen(false); openPlanner(defaultStart(), newDraft()); }}
             onMyVisits={() => { setMenuOpen(false); openVisits(); }}
+            onAddMissing={() => { setMenuOpen(false); openAddMissing(); }}
             onHelp={() => { setMenuOpen(false); setMapKeyOpen(true); }}
           />
         </View>
@@ -1511,7 +1549,7 @@ export default function MapScreen() {
         onClose={() => setVisitsOpen(false)}
       />
 
-      <MapKey visible={mapKeyOpen} onClose={() => setMapKeyOpen(false)} />
+      <MapKey visible={mapKeyOpen} onClose={() => setMapKeyOpen(false)} onAddMissing={() => { setMapKeyOpen(false); openAddMissing(); }} />
     </View>
   );
 }

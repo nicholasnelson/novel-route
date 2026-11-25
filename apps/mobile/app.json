@@ -69,6 +69,15 @@
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
+      ],
+      "expo-mail-composer",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Take a photo of a street library that isn't on the map, to send to Street Library Australia.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "web": {

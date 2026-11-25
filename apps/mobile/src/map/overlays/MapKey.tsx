@@ -7,6 +7,7 @@ import { sendFeedback } from '../../feedback';
 import { FRESHNESS_LABELS } from '../../store/freshness';
 import { Freshness } from '../../types';
 import { makeStyles, usePalette } from '../../ui/theme';
+import { S } from '../../ui/strings';
 
 const STATES: Freshness[] = ['never', 'fresh', 'recent', 'old'];
 
@@ -14,7 +15,7 @@ export const PRIVACY_POLICY_URL = 'https://novelroute.app/privacy';
 export const REGISTER_LIBRARY_URL = 'https://streetlibrary.org.au/';
 
 /** Map legend plus a few lines on what the app does. */
-export default function MapKey({ visible, onClose }: { visible: boolean; onClose(): void }) {
+export default function MapKey({ visible, onClose, onAddMissing }: { visible: boolean; onClose(): void; onAddMissing(): void }) {
   const styles = useStyles();
   const colors = usePalette();
   return (
@@ -63,6 +64,11 @@ export default function MapKey({ visible, onClose }: { visible: boolean; onClose
         <Pressable style={styles.feedback} onPress={sendFeedback} accessibilityRole="button">
           <Ionicons name="mail-outline" size={18} color={colors.green} />
           <Text style={styles.feedbackText}>Send feedback</Text>
+        </Pressable>
+        <Text style={[styles.paragraph, styles.spaced]}>Found a street library that isn&apos;t on the map?</Text>
+        <Pressable style={styles.feedback} onPress={onAddMissing} accessibilityRole="button">
+          <Ionicons name="camera-outline" size={18} color={colors.green} />
+          <Text style={styles.feedbackText}>{S.menu.addMissing}</Text>
         </Pressable>
 
         <Text style={styles.heading}>About</Text>
@@ -170,6 +176,9 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     lineHeight: 22,
     color: colors.ink,
     marginBottom: 6,
+  },
+  spaced: {
+    marginTop: 14,
   },
   link: {
     color: colors.link,

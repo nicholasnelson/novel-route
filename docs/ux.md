@@ -243,6 +243,14 @@ A tester couldn't find a street on the map to check a library there. Mockup `doc
 - **Privacy**: only the typed text goes to Mapbox, never your position (no `proximity`); the
   privacy policy's Mapbox row says so. Code: `src/map/search.ts`, `overlays/Search.tsx`.
 
+### 16. Add a missing library (built 2026-10-30, released 2026-11-26)
+
+Mockup: `docs/ux/report-library-mockup.html`. Street Library Australia's find page asks for unregistered libraries to be emailed to mel@streetlibrary.org.au with a photo and the location.
+
+- **Add a missing library** in the menu (camera icon, below My visits) and in the map key under Send feedback.
+- A bottom card (`cards.tsx` `AddMissingCard`) explains it: take a photo, and an email to Street Library Australia is started with the photo and where you are; you check it before sending. If a mapped library is within the arrival radius (30 m plus GPS allowance), the card first asks "Is it …?": **That's it** opens its drawer, **No, a different one** carries on.
+- **Take photo** opens the phone's own camera (`expo-image-picker`, camera permission only; no photo library or microphone). After the photo the app takes a fresh GPS fix (up to 15 s, then the map's last position) and opens the email app (`expo-mail-composer`, since a mailto: link can't attach files): subject "New street library to add to the map", the coordinates with their accuracy, a Google Maps link and when the photo was taken (`src/missingLibrary.ts`). Without a fix, the email asks for the address. Cancelling the camera keeps the card.
+
 ## Later (not in this pass)
 
 - Route planning on the device along streets (offline OpenStreetMap routing): weeks of work and large downloads for a nicer line; the Mapbox route covers it online.

@@ -61,12 +61,13 @@ export function StatusPill({ kind, onAction }: { kind: StatusPillKind; onAction(
  * The map's menu (docs/ux.md "Menu"): one round button that opens a column of pills, short words
  * with the icons on the right so they line up under the button.
  */
-export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onHelp }: {
+export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onAddMissing, onHelp }: {
   open: boolean;
   onToggle(): void;
   onNearby(): void;
   onPlanWalk(): void;
   onMyVisits(): void;
+  onAddMissing(): void;
   onHelp(): void;
 }) {
   const styles = useStyles();
@@ -87,6 +88,7 @@ export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onHe
           <MenuPill label={S.menu.nearby} icon="list" onPress={onNearby} />
           <MenuPill label={S.menu.planWalk} icon="git-network-outline" onPress={onPlanWalk} />
           <MenuPill label={S.menu.myVisits} icon="journal-outline" onPress={onMyVisits} />
+          <MenuPill label={S.menu.addMissing} icon="camera-outline" onPress={onAddMissing} />
           <Pressable
             onPress={onHelp}
             accessibilityRole="button"
