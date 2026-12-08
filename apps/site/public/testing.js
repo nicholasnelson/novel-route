@@ -40,11 +40,16 @@
   }
 
   // Opening the group page doesn't mean joining it, so ask when they're back.
+  // Usage statistics (stats.js): how far people get through signing up.
+  var step = function (result) { if (window.nrStats) window.nrStats.track('web_testing', { result: result }); };
   $('join').addEventListener('click', function () {
+    step('join_tapped');
     if (read() !== 'joined') { write('tapped'); render('tapped'); }
   });
-  $('joined').addEventListener('click', function () { write('joined'); render('joined'); });
-  $('not-yet').addEventListener('click', function () { write(''); render(''); });
+  $('joined').addEventListener('click', function () { step('joined'); write('joined'); render('joined'); });
+  $('not-yet').addEventListener('click', function () { step('not_yet'); write(''); render(''); });
+  var play = document.querySelector('a[href^="https://play.google.com/apps/testing/"]');
+  if (play) play.addEventListener('click', function () { step('play_opened'); });
   $('start-again').addEventListener('click', function () {
     write(''); render('');
     $('step-1').scrollIntoView({ behavior: 'smooth', block: 'start' });

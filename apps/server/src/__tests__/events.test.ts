@@ -62,3 +62,38 @@ describe('POST /v1/events', () => {
     expect(points).toHaveLength(0);
   });
 });
+
+describe('POST /v1/events from the website', () => {
+  const webContext = { appVersion: '1.0.0', os: 'web', theme: 'light', location: 'undetermined' };
+
+  it('accepts the website events, in the shared columns', async () => {
+    const { points, post } = setup();
+    const res = await post({
+      context: webContext,
+      events: [
+        event({ name: 'web_page', props: { screen: 'testing', source: 'social' } }),
+        event({ name: 'web_testing', props: { result: 'join_tapped' } }),
+        event({ name: 'web_locate', props: { result: 'granted' } }),
+        event({ name: 'web_page', props: { screen: 'https://evil.example/' } }),
+        event({ name: 'web_testing', props: { result: 'joined', email: 'x' } }),
+      ],
+    });
+    expect(res.status).toBe(204);
+    expect(points).toHaveLength(3);
+    expect(points[0].blobs!.slice(0, 7)).toEqual(['web_page', 'abc12345def', '1.0.0', 'web', 'light', 'undetermined', 'testing']);
+  });
+
+  it('answers novelroute.app with CORS headers, and other sites without', async () => {
+    const env = { DB: createTestD1() };
+    const preflight = await app.request('/v1/events', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://novelroute.app', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' },
+    }, env, ctx);
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://novelroute.app');
+    const other = await app.request('/v1/events', {
+      method: 'POST', headers: { Origin: 'https://example.com' }, body: JSON.stringify({ context: webContext, events: [event({ name: 'web_map_ready' })] }),
+    }, env, ctx);
+    expect(other.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});

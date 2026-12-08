@@ -15,6 +15,14 @@ export const STOP_BUCKETS = ['1-3', '4-6', '7+'] as const;
 export const DAY_BUCKETS = ['0', '1', '2-7', '8-30', '30+'] as const;
 export const HINT_NAMES = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing', 'analytics'] as const;
 
+/**
+ * Website (novelroute.app) events, sent by apps/site/public/stats.js. They reuse the app's text
+ * columns (Analytics Engine allows 20 blobs and 19 are taken): `screen` is the page, `source` where
+ * the visitor came from, `result` the outcome. Never a URL, query, referrer address or position.
+ */
+export const WEB_PAGES = ['home', 'map', 'app', 'testing', 'privacy', 'other'] as const;
+export const WEB_REFERRERS = ['none', 'internal', 'search', 'social', 'other'] as const;
+
 /** Each event's text properties and their allowed values. */
 const TEXT = {
   screen: { screen: ANALYTICS_SCREENS, from: ANALYTICS_SCREENS },
@@ -39,6 +47,16 @@ const TEXT = {
   hint_dismissed: { hint: HINT_NAMES },
   sharing_switched: { on: ['on', 'off'] },
   feedback_opened: {},
+  web_page: { screen: WEB_PAGES, source: WEB_REFERRERS },
+  web_map_ready: {},
+  web_locate: { result: ['granted', 'denied', 'error'] },
+  web_library_opened: { from: ['map', 'list'] },
+  web_directions: {},
+  web_street_library_page: {},
+  /** A link to the app page or the testing page, and the page it was on. */
+  web_get_app: { screen: WEB_PAGES },
+  /** The testing page's sign-up steps. */
+  web_testing: { result: ['join_tapped', 'joined', 'not_yet', 'play_opened'] },
   /** Once a day, on the first open: return stats worked out on the phone (docs/analytics.md A3b). */
   day_start: { sinceInstall: DAY_BUCKETS, sinceLast: ['first', ...DAY_BUCKETS] },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
@@ -65,7 +83,7 @@ export type AnalyticsEvent = {
 
 export type AnalyticsContext = {
   appVersion: string;
-  /** "android-35" (API level) or "ios-18". */
+  /** "android-35" (API level), "ios-18", or "web" for novelroute.app. */
   os: string;
   theme: 'light' | 'dark';
   location: 'granted' | 'denied' | 'undetermined';
@@ -93,7 +111,7 @@ const has = (obj: object, key: string) => Object.prototype.hasOwnProperty.call(o
 
 const SESSION = /^[a-z0-9]{8,40}$/;
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
-const OS = /^(android|ios)-\d{1,3}$/;
+const OS = /^((android|ios)-\d{1,3}|web)$/;
 
 export function isAnalyticsContext(value: unknown): value is AnalyticsContext {
   const c = value as AnalyticsContext | null;
