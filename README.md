@@ -74,7 +74,7 @@ apps/
 │   ├── src/store/     # Libraries, visit log, freshness, nearby card, hints
 │   └── scripts/       # Marker artwork generator
 ├── server/            # Cloudflare Worker API (Hono + D1)
-└── site/              # novelroute.app landing page and privacy policy (Cloudflare Worker, static assets)
+└── site/              # novelroute.app landing page, web map (/map) and privacy policy (Cloudflare Worker, static assets)
 packages/
 └── shared/            # Street Library client, geohash/distance, API types
 docs/                  # Release plan and design docs

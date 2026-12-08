@@ -152,6 +152,11 @@ p {
   border-radius: 8px;
 }
 
+.header-links {
+  display: flex;
+  gap: 20px;
+}
+
 .header-link,
 .site-footer a {
   color: var(--ink-soft);

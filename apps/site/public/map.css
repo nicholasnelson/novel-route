@@ -1,0 +1,234 @@
+/* Web map (map.html): a full-height map under the header, with the nearest-libraries panel
+   on the left on wide screens and as a sheet over the bottom of the map on phones. */
+
+.map-page {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.map-header {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.map-header .wrap {
+  max-width: none;
+}
+
+.map-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+/* The site's global img rule mustn't touch the map's own images. */
+.map img {
+  max-width: none;
+  display: inline;
+}
+
+.map-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-height: calc(100% - 24px);
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 8px;
+}
+
+.panel-title {
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.panel-toggle {
+  display: none;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+
+.panel-body {
+  padding: 0 16px 14px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel-status {
+  color: var(--ink-soft);
+  margin: 4px 0 12px;
+}
+
+.locate-row {
+  margin: 0 0 12px;
+}
+
+.locate-row .button {
+  width: 100%;
+  text-align: center;
+}
+
+.nearest {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.nearest li + li {
+  border-top: 1px solid var(--line);
+}
+
+.nearest-item {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nearest-item:hover .nearest-name {
+  text-decoration: underline;
+}
+
+.nearest-distance {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.panel-foot {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Popups */
+.lib-popup h2 {
+  font-size: 1.1rem;
+  margin: 0 18px 6px 0;
+}
+
+.lib-popup p {
+  margin: 0 0 8px;
+}
+
+.lib-distance {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.lib-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0 !important;
+}
+
+.lib-links .button {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.mapboxgl-popup-content {
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.mapboxgl-popup-close-button {
+  font-size: 22px;
+  padding: 2px 8px;
+  color: var(--ink-soft);
+}
+
+.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
+  border-top-color: var(--card);
+}
+
+.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
+  border-bottom-color: var(--card);
+}
+
+/* Phones: the panel sits under the map (so the map's logo and attribution stay visible),
+   foldable to its heading. */
+@media (max-width: 720px) {
+  .map-main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .map-panel {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    flex: none;
+    max-height: 45%;
+    border-radius: 0;
+    border-width: 1px 0 0;
+    box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .panel-toggle {
+    display: block;
+  }
+
+  .map-panel.folded .panel-body {
+    display: none;
+  }
+
+  .panel-head {
+    padding-bottom: 10px;
+  }
+}
