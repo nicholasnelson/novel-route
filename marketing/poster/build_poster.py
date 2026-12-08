@@ -166,17 +166,16 @@ def poster(c: canvas.Canvas) -> None:
     c.drawString(M + 11.5 * mm, top(16) - 9 * mm, 'Novel Route')
 
     # Headline, as on the website.
-    size, lead, y0 = 38, 14.2, 47
-    c.setFont('Serif-Bold', size)
-    for i, line in enumerate(('Street', 'libraries', 'near you.', 'Find your', 'next read.')):
-        if i == 3:
-            c.setFillColor(GREEN)
-        c.drawString(M, top(y0 + i * lead), line)
+    # Headline, as on the website: two full-width lines above the screenshots.
+    c.setFont('Serif-Bold', 38)
+    c.drawString(M, top(46), 'Street libraries near you.')
+    c.setFillColor(GREEN)
+    c.drawString(M, top(61), 'Find your next read.')
 
     c.setFillColor(INK_SOFT)
     c.setFont('Sans', 15)
-    c.drawString(M, top(116), 'Little book-swap boxes,')
-    c.drawString(M, top(123), 'mapped across Australia.')
+    c.drawString(M, top(84), 'Little book-swap boxes,')
+    c.drawString(M, top(91), 'mapped across Australia.')
 
     # The four door markers, standing on the band's bottom edge.
     mw, mh = 9 * mm, 12 * mm
@@ -184,13 +183,12 @@ def poster(c: canvas.Canvas) -> None:
         c.drawImage(str(ASSETS / 'markers' / f'marker-large-{state}@3x.png'),
                     M + i * (mw + 2.5 * mm), top(band_bottom) + 4 * mm, mw, mh, mask='auto')
 
-    # Screenshots: the map in front, a library behind it, off to the right.
-    sw, sh, pad = 46, 99, 6  # pad: the shadow's margin baked into each image
+    # Screenshots, cropped short and side by side under the headline: the map, then a library.
+    sw, sh, pad = 46, 62, 6  # pad: the shadow's margin baked into each image
     right = W - M
-    c.drawImage(shot(SHOTS / 'library.webp', sw, sh, 4), right - (sw + pad) * mm,
-                top(22 + sh + pad), (sw + 2 * pad) * mm, (sh + 2 * pad) * mm, mask='auto')
-    c.drawImage(shot(SHOTS / 'map.webp', sw, sh, 4), right - (2 * sw - 15 + pad) * mm,
-                top(36 + sh + pad), (sw + 2 * pad) * mm, (sh + 2 * pad) * mm, mask='auto')
+    for i, name in enumerate(('library.webp', 'map.webp')):
+        c.drawImage(shot(SHOTS / name, sw, sh, 4), right - (sw + pad + i * (sw + 5)) * mm,
+                    top(72 + sh + pad), (sw + 2 * pad) * mm, (sh + 2 * pad) * mm, mask='auto')
 
     # Two ways in, as on the home page.
     c.setFillColor(INK)
