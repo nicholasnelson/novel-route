@@ -153,7 +153,7 @@ def way_card(c: canvas.Canvas, x: float, y_top_mm: float, w: float, h_mm: float,
 
 def poster(c: canvas.Canvas) -> None:
     # Paper-coloured top part, inset from the edges so home printers don't clip it.
-    band_bottom = 146  # mm from the top
+    band_bottom = 178  # mm from the top
     inset = 8 * mm
     c.setFillColor(PAPER)
     c.roundRect(inset, top(band_bottom), W - 2 * inset, (band_bottom - 8) * mm, 6 * mm, stroke=0, fill=1)
@@ -176,6 +176,9 @@ def poster(c: canvas.Canvas) -> None:
     c.setFont('Sans', 15)
     c.drawString(M, top(84), 'Little book-swap boxes,')
     c.drawString(M, top(91), 'mapped across Australia.')
+    c.setFillColor(GREEN)
+    c.setFont('Sans-Bold', 15)
+    c.drawString(M, top(102), '100% free.')
 
     # The four door markers, standing on the band's bottom edge.
     mw, mh = 9 * mm, 12 * mm
@@ -183,18 +186,18 @@ def poster(c: canvas.Canvas) -> None:
         c.drawImage(str(ASSETS / 'markers' / f'marker-large-{state}@3x.png'),
                     M + i * (mw + 2.5 * mm), top(band_bottom) + 4 * mm, mw, mh, mask='auto')
 
-    # Screenshots, cropped short and side by side under the headline: the map, then a library.
-    sw, sh, pad = 46, 62, 6  # pad: the shadow's margin baked into each image
+    # Screenshots, side by side under the headline: the map, then a library.
+    sw, sh, pad = 46, 96, 6  # pad: the shadow's margin baked into each image
     right = W - M
     for i, name in enumerate(('library.webp', 'map.webp')):
         c.drawImage(shot(SHOTS / name, sw, sh, 4), right - (sw + pad + i * (sw + 5)) * mm,
                     top(72 + sh + pad), (sw + 2 * pad) * mm, (sh + 2 * pad) * mm, mask='auto')
 
-    # Two ways in, as on the home page, centred in the space under the band.
+    # Two ways in, as on the home page.
     card_w = (W - 2 * M - 6 * mm) / 2
-    way_card(c, M, 173, card_w, 90, 'Any phone', 'The nearest libraries, with directions.',
+    way_card(c, M, band_bottom + 10, card_w, 90, 'Any phone', 'The nearest libraries, with directions.',
              ['Scan to open', 'the map'], 'novelroute.app/map', MAP_URL)
-    way_card(c, M + card_w + 6 * mm, 173, card_w, 90, 'Android app', 'Remembers your visits and plans walks between libraries.',
+    way_card(c, M + card_w + 6 * mm, band_bottom + 10, card_w, 90, 'Android app', 'Remembers your visits and plans walks between libraries.',
              ['Testers wanted.', 'Scan to join.'], 'novelroute.app/app', APP_URL)
 
 
