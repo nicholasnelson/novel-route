@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Street library map · Novel Route</title>
+  <meta name="description" content="A map of the street libraries around Australia. Find the free book boxes nearest you.">
+  <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171a17" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://novelroute.app/map">
+  <meta property="og:title" content="Street library map · Novel Route">
+  <meta property="og:description" content="Find the street libraries nearest you.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://novelroute.app/map">
+  <meta property="og:site_name" content="Novel Route">
+  <meta property="og:image" content="https://novelroute.app/images/share-home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Novel Route: Street libraries near you, beside the app's map of street libraries.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Filled in by src/index.ts from the MAPBOX_TOKEN secret (a public, URL-restricted token). -->
+  <meta name="mapbox-token" content="">
+  <!-- Start the connections the page needs while the HTML and CSS arrive. -->
+  <link rel="preconnect" href="https://api.mapbox.com">
+  <link rel="preconnect" href="https://api.novelroute.app" crossorigin>
+  <link rel="icon" type="image/png" href="images/favicon-64.png">
+  <link rel="apple-touch-icon" href="images/icon-180.png">
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.36.1/mapbox-gl.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body class="map-page">
+  <a class="skip-link" href="#panel">Skip to the list of libraries</a>
+  <header class="site-header map-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="images/icon-180.png" alt="" width="32" height="32">
+        Novel Route
+      </a>
+      <a class="header-link" href="/app">Get the app</a>
+    </div>
+  </header>
+
+  <main class="map-main">
+    <div id="map" class="map" role="region" aria-label="Map of street libraries"></div>
+    <noscript><p class="noscript">The map needs JavaScript. You can find street libraries on <a href="https://streetlibrary.org.au/">Street Library Australia's site</a>.</p></noscript>
+
+    <section id="panel" class="map-panel" aria-labelledby="panel-title" tabindex="-1">
+      <div class="panel-head">
+        <h1 id="panel-title" class="panel-title">Street libraries near you</h1>
+        <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">Hide</button>
+      </div>
+      <div id="panel-body" class="panel-body">
+        <p id="status" class="panel-status" role="status">Loading libraries…</p>
+        <p id="locate-row" class="locate-row" hidden>
+          <button id="locate" class="button" type="button">Show libraries near me</button>
+        </p>
+        <ol id="nearest" class="nearest" hidden></ol>
+        <p class="panel-foot">
+          Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a>.
+          Novel Route isn't affiliated with them.
+          <a href="/privacy#web-map">Privacy</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.36.1/mapbox-gl.js" defer></script>
+  <script src="map.js" defer></script>
+</body>
+</html>

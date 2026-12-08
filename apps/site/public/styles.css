@@ -152,6 +152,11 @@ p {
   border-radius: 8px;
 }
 
+.header-links {
+  display: flex;
+  gap: 20px;
+}
+
 .header-link,
 .site-footer a {
   color: var(--ink-soft);
@@ -854,4 +859,102 @@ button.button {
   .marker-key {
     gap: 20px 28px;
   }
+}
+
+/* Hero: the map and the app side by side, as equals. */
+.cta-note {
+  margin: 12px 0 0;
+}
+
+/* Two ways to use Novel Route */
+.ways {
+  padding: 24px 0 56px;
+}
+
+.ways h2 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  margin-bottom: 20px;
+}
+
+.way-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.way h3 {
+  font-size: 1.3rem;
+}
+
+.way ul {
+  margin: 0 0 20px;
+  padding-left: 1.2em;
+  flex: 1;
+}
+
+.way li + li {
+  margin-top: 6px;
+}
+
+.way .button {
+  align-self: flex-start;
+}
+
+.header-link {
+  white-space: nowrap;
+}
+
+/* "Open the map" reads as "Map" where the header is tight. */
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+}
+
+/* Home: text-only hero. Left-aligned, so the headline's word animation never shifts
+   "Find your next" (centred text would move whenever the word's width changes). */
+.hero-solo .wrap {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.way p {
+  flex: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hero-solo {
+  padding-bottom: 32px;
+}
+
+.hero-solo + .ways {
+  padding-top: 0;
+}
+
+.ways + .about {
+  padding-top: 8px;
 }

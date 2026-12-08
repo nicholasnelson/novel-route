@@ -147,6 +147,7 @@ Every library the server knows, so the app has the whole map from its first laun
 - `version` (row count, latest `last_seen`, latest `removed_at`) changes whenever any library does. It's the weak `ETag`, so an unchanged snapshot is a `304`.
 - SQLite builds the JSON (`json_group_array`, in 8 groups to stay under D1's 2 MB value limit) and the Worker only joins strings: the free plan allows ~10 ms CPU per request. Measured: 10–28 ms on a miss (no errors), ~1.5 ms on a hit. Responses are edge-cached for 6 h, so misses are rare. If misses ever start failing, write the snapshot to KV or R2 from the cron instead.
 - It only repackages the server's cache: no upstream calls.
+- **CORS:** `/v1/snapshot` and `/v1/sightings` (only) answer cross-origin `GET`s from `https://novelroute.app` and `localhost:8787` (`WEB_ORIGINS` in `src/index.ts`), for the web map (docs/maps.md). Other sites get no CORS headers.
 
 ### `GET /v1/libraries/:id`
 

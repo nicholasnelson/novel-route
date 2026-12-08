@@ -70,6 +70,15 @@ Rendering:
 ### Validation spike
 **Done 2026-10-07 on the Android emulator (API 36):** real Adelaide data plus 3,000 synthetic points rendered with freshness colours and clustering; cluster taps zoom in; point taps open the library sheet; panning stayed smooth. Still to do on a real mid-range phone. Original plan: render ~3,000 libraries (cached real data plus synthetic points) with freshness colours, clustering and tap-to-open, and run it on a mid-range Android phone. Confirm smooth panning/zooming and correct taps.
 
+## Web map (novelroute.app/map)
+
+Added 2026-12-08: a browser map with every library, the visitor's position (only when they ask) and the nearest libraries. No visit log, walks or accounts. Code: `apps/site/public/map.html`, `map.js`, `map.css`; no build step.
+
+- **Mapbox GL JS v3** from Mapbox's CDN, Mapbox Standard with the app's faded basemap settings. Marker and cluster art are copies of the app's `marker-never` and `cluster-0` images (`apps/site/public/images/map/`): everything is "not visited" on the web. Re-copy them after `npm run build:markers` changes the art.
+- **Data:** one `GET /v1/snapshot` per page view (the API allows novelroute.app cross-origin, docs/server.md). Never the tile endpoint, so web visitors can't trigger Street Library calls. Distances and the nearest list are worked out in the browser; the position isn't sent anywhere.
+- **Token:** a separate public token for the web, scopes as the app's, with a **URL restriction** to `novelroute.app` and `localhost:8787`. It's the site Worker's `MAPBOX_TOKEN` secret (`cd apps/site && npx wrangler secret put MAPBOX_TOKEN`; `apps/site/.dev.vars` for `wrangler dev`), put into the page's `<meta name="mapbox-token">` by `apps/site/src/index.ts`. Without it the page says the map can't be shown.
+- **Cost:** billed per map load (each page view; panning is free). 50,000 a month free, then $5 per 1,000 (Mapbox pricing, Dec 2026), separate from the app's 25k MAU. Optional performance telemetry is off (`performanceMetricsCollection: false`).
+
 ## Route planning (post-v1)
 
 "I want to walk to these libraries — what order should I go in?"
