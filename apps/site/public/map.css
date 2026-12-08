@@ -232,3 +232,36 @@
     padding-bottom: 10px;
   }
 }
+
+/* Keyboard users can jump past the map to the list. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.noscript {
+  position: absolute;
+  inset: 24px;
+  margin: 0;
+}
+
+.map-panel:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-panel,
+  .skip-link {
+    transition: none;
+  }
+}

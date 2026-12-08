@@ -15,6 +15,10 @@
   var listEl = $('nearest');
   var locateRow = $('locate-row');
 
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Animation length, or none for people who've asked their system for less motion. */
+  function ms(duration) { return reduceMotion ? 0 : duration; }
+
   var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var token = (document.querySelector('meta[name="mapbox-token"]') || {}).content || '';
 
@@ -120,6 +124,7 @@
       var dist = document.createElement('span');
       dist.className = 'nearest-distance';
       dist.textContent = formatDistance(item.d);
+      button.setAttribute('aria-label', item.lib.title + ', ' + formatDistance(item.d) + ' away');
       button.appendChild(name);
       button.appendChild(dist);
       button.addEventListener('click', function () { showLibrary(item.lib); });
@@ -166,17 +171,18 @@
     return root;
   }
 
-  function openPopup(lib) {
+  function openPopup(lib, focus) {
     if (popup) popup.remove();
-    popup = new mapboxgl.Popup({ offset: [0, -30], maxWidth: '300px', focusAfterOpen: false })
+    // From the list, focus moves into the popup so keyboard and screen reader users land on it.
+    popup = new mapboxgl.Popup({ offset: [0, -30], maxWidth: '300px', focusAfterOpen: !!focus })
       .setLngLat([lib.lng, lib.lat])
       .setDOMContent(popupContent(lib))
       .addTo(map);
   }
 
   function showLibrary(lib) {
-    map.easeTo({ center: [lib.lng, lib.lat], zoom: Math.max(map.getZoom(), 16), duration: 600 });
-    openPopup(lib);
+    map.easeTo({ center: [lib.lng, lib.lat], zoom: Math.max(map.getZoom(), 16), duration: ms(600) });
+    openPopup(lib, true);
     // On a phone the panel covers the lower part of the map: fold it so the popup shows.
     if (window.matchMedia('(max-width: 720px)').matches) setPanelOpen(false);
   }
@@ -248,7 +254,7 @@
       var feature = e.features[0];
       map.getSource('libraries').getClusterExpansionZoom(feature.properties.cluster_id, function (err, zoom) {
         if (err || zoom == null) return;
-        map.easeTo({ center: feature.geometry.coordinates, zoom: zoom, duration: 500 });
+        map.easeTo({ center: feature.geometry.coordinates, zoom: zoom, duration: ms(500) });
       });
     });
     map.on('click', 'library-markers', function (e) {
@@ -297,10 +303,11 @@
     });
     map.addControl(geolocate, 'top-right');
     geolocate.on('geolocate', function (pos) {
-      var first = !userPosition;
+      var last = userPosition;
       userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       locateRow.hidden = true;
-      if (first) renderNearest();
+      // While following, refresh the list only after a real move, not every GPS jitter.
+      if (!last || distanceMeters(last.lat, last.lng, userPosition.lat, userPosition.lng) > 50) renderNearest();
     });
     geolocate.on('error', function (err) {
       locateRow.hidden = false;
