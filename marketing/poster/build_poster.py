@@ -166,18 +166,17 @@ def poster(c: canvas.Canvas) -> None:
     c.drawString(M + 11.5 * mm, top(16) - 9 * mm, 'Novel Route')
 
     # Headline, as on the website.
-    size, lead = 40, 15.5
+    size, lead, y0 = 38, 14.2, 47
     c.setFont('Serif-Bold', size)
-    c.drawString(M, top(50), 'Street libraries')
-    c.drawString(M, top(50 + lead), 'near you.')
-    c.setFillColor(GREEN)
-    c.drawString(M, top(50 + 2 * lead), 'Find your')
-    c.drawString(M, top(50 + 3 * lead), 'next read.')
+    for i, line in enumerate(('Street', 'libraries', 'near you.', 'Find your', 'next read.')):
+        if i == 3:
+            c.setFillColor(GREEN)
+        c.drawString(M, top(y0 + i * lead), line)
 
     c.setFillColor(INK_SOFT)
     c.setFont('Sans', 15)
-    c.drawString(M, top(112), 'Little book-swap boxes,')
-    c.drawString(M, top(119), 'mapped across Australia.')
+    c.drawString(M, top(116), 'Little book-swap boxes,')
+    c.drawString(M, top(123), 'mapped across Australia.')
 
     # The four door markers, standing on the band's bottom edge.
     mw, mh = 9 * mm, 12 * mm
