@@ -860,3 +860,70 @@ button.button {
     gap: 20px 28px;
   }
 }
+
+/* Hero: the map and the app side by side, as equals. */
+.cta-note {
+  margin: 12px 0 0;
+}
+
+/* Two ways to use Novel Route */
+.ways {
+  padding: 24px 0 56px;
+}
+
+.ways h2 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  margin-bottom: 20px;
+}
+
+.way-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.way h3 {
+  font-size: 1.3rem;
+}
+
+.way ul {
+  margin: 0 0 20px;
+  padding-left: 1.2em;
+  flex: 1;
+}
+
+.way li + li {
+  margin-top: 6px;
+}
+
+.way .button {
+  align-self: flex-start;
+}
+
+.header-link {
+  white-space: nowrap;
+}
+
+/* "Open the map" reads as "Map" where the header is tight. */
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+}
