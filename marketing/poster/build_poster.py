@@ -190,21 +190,12 @@ def poster(c: canvas.Canvas) -> None:
         c.drawImage(shot(SHOTS / name, sw, sh, 4), right - (sw + pad + i * (sw + 5)) * mm,
                     top(72 + sh + pad), (sw + 2 * pad) * mm, (sh + 2 * pad) * mm, mask='auto')
 
-    # Two ways in, as on the home page.
-    c.setFillColor(INK)
-    c.setFont('Serif-Bold', 19)
-    c.drawString(M, top(166), 'Made in Adelaide. 100% free.')
+    # Two ways in, as on the home page, centred in the space under the band.
     card_w = (W - 2 * M - 6 * mm) / 2
     way_card(c, M, 173, card_w, 90, 'Any phone', 'The nearest libraries, with directions.',
              ['Scan to open', 'the map'], 'novelroute.app/map', MAP_URL)
     way_card(c, M + card_w + 6 * mm, 173, card_w, 90, 'Android app', 'Remembers your visits and plans walks between libraries.',
              ['Testers wanted.', 'Scan to join.'], 'novelroute.app/app', APP_URL)
-
-    # Credit, as on the website.
-    c.setFillColor(INK_SOFT)
-    c.setFont('Sans', 10.5)
-    c.drawCentredString(W / 2, top(276),
-                        'Library details from Street Library Australia (not affiliated).')
 
 
 def main() -> None:
