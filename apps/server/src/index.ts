@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { ANALYTICS_MAX_BODY_BYTES, ConfigResponse, isValidTile, ReportRequest, SightingsResponse } from '@novel-route/shared';
 import { getHealth, getTileData, toApiLibrary, UpstreamError } from './cache';
 import { checkIn, initMonitoring, reportError } from './monitoring';
@@ -32,6 +33,16 @@ app.use('*', async (c, next) => {
   initMonitoring(c.env.SENTRY_DSN);
   await next();
 });
+
+/**
+ * The web map at novelroute.app/map reads these from the browser, so they answer that site's
+ * cross-origin requests (and `wrangler dev` of apps/site). Before the rate limiter, so a 429
+ * still reaches the page as a 429 rather than a CORS failure. Nothing else is opened up.
+ */
+export const WEB_ORIGINS = ['https://novelroute.app', 'http://localhost:8787', 'http://127.0.0.1:8787'];
+const webCors = cors({ origin: WEB_ORIGINS, allowMethods: ['GET'], exposeHeaders: ['ETag'], maxAge: 86400 });
+app.use('/v1/snapshot', webCors);
+app.use('/v1/sightings', webCors);
 
 /** Per-client limit. Upstream calls are only ever triggered by tile staleness, never by a client directly. */
 app.use('/v1/*', async (c, next) => {

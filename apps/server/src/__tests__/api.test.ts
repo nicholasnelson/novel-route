@@ -108,3 +108,38 @@ describe('other endpoints', () => {
     expect((await request('/nope', env)).status).toBe(404);
   });
 });
+
+describe('CORS for the web map', () => {
+  const env = () => ({ DB: createTestD1() });
+
+  it('lets novelroute.app read the snapshot and sightings, ETag included', async () => {
+    for (const path of ['/v1/snapshot', '/v1/sightings']) {
+      const res = await request(path, env(), { Origin: 'https://novelroute.app' });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://novelroute.app');
+      if (path === '/v1/snapshot') expect(res.headers.get('Access-Control-Expose-Headers')).toContain('ETag');
+    }
+  });
+
+  it('answers the preflight', async () => {
+    const res = await app.request('/v1/snapshot', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://novelroute.app', 'Access-Control-Request-Method': 'GET' },
+    }, env(), ctx);
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://novelroute.app');
+  });
+
+  it('gives other sites and other endpoints no CORS headers', async () => {
+    const other = await request('/v1/snapshot', env(), { Origin: 'https://example.com' });
+    expect(other.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    const config = await request('/v1/config', env(), { Origin: 'https://novelroute.app' });
+    expect(config.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  it('keeps CORS headers on a rate-limited answer', async () => {
+    const res = await request('/v1/snapshot', { ...env(), RATE_LIMITER: { limit: async () => ({ success: false }) } }, { Origin: 'https://novelroute.app' });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://novelroute.app');
+  });
+});
