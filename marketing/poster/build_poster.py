@@ -176,8 +176,8 @@ def poster(c: canvas.Canvas) -> None:
 
     c.setFillColor(INK_SOFT)
     c.setFont('Sans', 15)
-    c.drawString(M, top(112), 'Every street library in')
-    c.drawString(M, top(119), 'Australia, on one map.')
+    c.drawString(M, top(112), 'Little book-swap boxes,')
+    c.drawString(M, top(119), 'mapped across Australia.')
 
     # The four door markers, standing on the band's bottom edge.
     mw, mh = 9 * mm, 12 * mm
@@ -198,16 +198,16 @@ def poster(c: canvas.Canvas) -> None:
     c.setFont('Serif-Bold', 19)
     c.drawString(M, top(166), 'Two ways to use it. Both free.')
     card_w = (W - 2 * M - 6 * mm) / 2
-    way_card(c, M, 173, card_w, 90, 'Web', 'The libraries nearest you, with directions.',
+    way_card(c, M, 173, card_w, 90, 'Any phone', 'The nearest libraries, with directions.',
              ['Scan to open', 'the map'], 'novelroute.app/map', MAP_URL)
-    way_card(c, M + card_w + 6 * mm, 173, card_w, 90, 'Android', 'The map, plus your visit log, walks and streaks.',
-             ['In testing now.', 'Scan to join.'], 'novelroute.app/app', APP_URL)
+    way_card(c, M + card_w + 6 * mm, 173, card_w, 90, 'Android app', 'Remembers your visits and plans walks between libraries.',
+             ['Testers wanted.', 'Scan to join.'], 'novelroute.app/app', APP_URL)
 
     # Credit, as on the website.
     c.setFillColor(INK_SOFT)
     c.setFont('Sans', 10.5)
     c.drawCentredString(W / 2, top(276),
-                        'Library details from Street Library Australia (not affiliated). No accounts, no ads.')
+                        'Made in Adelaide as a hobby. Library details from Street Library Australia (not affiliated).')
 
 
 def main() -> None:
