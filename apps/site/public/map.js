@@ -28,6 +28,9 @@
   var map = null;
   var geolocate = null;
 
+  /** Usage statistics (stats.js), when it's loaded and allowed. */
+  function stat(name, props) { if (window.nrStats) window.nrStats.track(name, props); }
+
   function setStatus(text) {
     statusEl.textContent = text;
     statusEl.hidden = !text;
@@ -157,6 +160,7 @@
     directions.rel = 'noopener';
     directions.className = 'button';
     directions.textContent = 'Directions';
+    directions.addEventListener('click', function () { stat('web_directions'); });
     links.appendChild(directions);
     if (lib.permalink) {
       var page = document.createElement('a');
@@ -165,6 +169,7 @@
       page.rel = 'noopener';
       page.className = 'button secondary';
       page.textContent = 'Street Library page';
+      page.addEventListener('click', function () { stat('web_street_library_page'); });
       links.appendChild(page);
     }
     root.appendChild(links);
@@ -183,6 +188,7 @@
   function showLibrary(lib) {
     map.easeTo({ center: [lib.lng, lib.lat], zoom: Math.max(map.getZoom(), 16), duration: ms(600) });
     openPopup(lib, true);
+    stat('web_library_opened', { from: 'list' });
     // On a phone the panel covers the lower part of the map: fold it so the popup shows.
     if (window.matchMedia('(max-width: 720px)').matches) setPanelOpen(false);
   }
@@ -259,7 +265,10 @@
     });
     map.on('click', 'library-markers', function (e) {
       var lib = libraries[e.features[0].properties.index];
-      if (lib) openPopup(lib);
+      if (lib) {
+        openPopup(lib);
+        stat('web_library_opened', { from: 'map' });
+      }
     });
     ['library-clusters', 'library-markers'].forEach(function (layer) {
       map.on('mouseenter', layer, function () { map.getCanvas().style.cursor = 'pointer'; });
@@ -306,11 +315,18 @@
       var last = userPosition;
       userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       locateRow.hidden = true;
+      if (!last) {
+        stat('web_locate', { result: 'granted' });
+        if (window.nrStats) window.nrStats.setLocation('granted');
+      }
       // While following, refresh the list only after a real move, not every GPS jitter.
       if (!last || distanceMeters(last.lat, last.lng, userPosition.lat, userPosition.lng) > 50) renderNearest();
     });
     geolocate.on('error', function (err) {
       locateRow.hidden = false;
+      var denied = err && err.code === 1;
+      stat('web_locate', { result: denied ? 'denied' : 'error' });
+      if (denied && window.nrStats) window.nrStats.setLocation('denied');
       setStatus(err && err.code === 1
         ? "Your browser didn't share your location. You can still search the map, or allow location for this site and try again."
         : "Couldn't find your location just now. Try again, or move the map to your area.");
@@ -330,6 +346,7 @@
       .then(function () { return dataReady; })
       .then(function () {
         addLibraryLayers();
+        stat('web_map_ready');
         locateRow.hidden = !!userPosition || !('geolocation' in navigator);
         renderNearest();
         map.on('moveend', function () { if (!userPosition) renderNearest(); });
