@@ -928,20 +928,10 @@ button.button {
   }
 }
 
-/* Home: text-only hero, centred. */
+/* Home: text-only hero. Left-aligned, so the headline's word animation never shifts
+   "Find your next" (centred text would move whenever the word's width changes). */
 .hero-solo .wrap {
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  text-align: center;
-}
-
-.hero-solo .cta {
-  justify-content: center;
-}
-
-.hero-solo .lede {
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .way p {
