@@ -31,174 +31,44 @@
       </a>
       <nav class="header-links">
         <a class="header-link" href="/map"><span class="wide-only">Open the map</span><span class="narrow-only">Map</span></a>
-        <a class="header-link" href="/testing"><span class="wide-only">Get the app</span><span class="narrow-only">App</span></a>
+        <a class="header-link" href="/app"><span class="wide-only">Get the app</span><span class="narrow-only">App</span></a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero hero-solo">
       <div class="wrap">
         <div class="hero-text">
           <h1><span class="line">Street libraries near you.</span> <span class="line">Find your next <span class="word"><span class="spin" id="spin"><span class="spin-text">read.</span></span></span></span></h1>
-          <p class="lede">
-            Novel Route maps the street libraries around you. Open the map in any browser to find
-            the nearest, or use the app to keep track of the ones you've visited.
-          </p>
-          <p class="cta">
-            <a class="button" href="/map">Open the map</a>
-            <a class="button" href="/testing">Get the Android app</a>
-          </p>
-          <p class="note cta-note">The map works on any phone or computer, iPhone included, with nothing to install. The app is free and in testing on Android.</p>
+          <p class="lede">Every street library in Australia, on one map.</p>
         </div>
-        <figure class="shot hero-shot">
-          <img src="images/map.webp" width="540" height="1160"
-               alt="The Novel Route map of Prospect in Adelaide. Street libraries are little book boxes on posts: amber ones not yet visited, green ones visited. A card at the bottom points to the nearest one to visit.">
-        </figure>
       </div>
     </section>
 
     <section class="ways" aria-labelledby="ways-title">
       <div class="wrap">
-        <h2 id="ways-title">Two ways to find your next read</h2>
+        <h2 id="ways-title" class="visually-hidden">Two ways to use Novel Route</h2>
         <div class="way-list">
           <div class="way">
-            <h3>The map, in your browser</h3>
-            <ul>
-              <li>Every street library in Australia, on any phone or computer</li>
-              <li>See where you are and the libraries nearest you</li>
-              <li>Directions and each library's Street Library page</li>
-              <li>Nothing to install, no account</li>
-            </ul>
+            <h3>The map</h3>
+            <p>The libraries nearest you, with directions. Any browser, iPhone included.</p>
             <a class="button" href="/map">Open the map</a>
           </div>
           <div class="way">
-            <h3>The app, on Android</h3>
-            <ul>
-              <li>Everything the map does, plus</li>
-              <li>Log your visits and see which shelves are due another look</li>
-              <li>Plan a walk past several libraries</li>
-              <li>Keep a weekly streak</li>
-            </ul>
-            <a class="button" href="/testing">Get the Android app</a>
+            <h3>The app</h3>
+            <p>The map, plus your visit log, walks and streaks. Free on Android.</p>
+            <a class="button" href="/app">Get the app</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="steps">
-      <div class="wrap">
-        <ol class="step-list">
-          <li>
-            <figure class="shot">
-              <img src="images/find.webp" width="540" height="1160" loading="lazy"
-                   alt="A library selected on the map of Prospect in Adelaide. A panel slides up from the bottom with its name, how far away it is, an I visited button, and buttons for directions, planning a walk from there, its Street Library page and sharing">
-            </figure>
-            <div class="step-text">
-              <h2>Find a library</h2>
-              <p>Every library registered with Street Library Australia, on the map or in a list of the nearest. Tap one for directions and when you last visited.</p>
-            </div>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="images/library.webp" width="540" height="1160" loading="lazy"
-                   alt="A library's details pulled up over the map: last visited 14 days ago, so its doors are half open, 3 visits, an I visited button, and the dates of your past visits">
-            </figure>
-            <div class="step-text">
-              <h2>Record your visit</h2>
-              <p>Tap <b>I visited</b> when you stop by, or add a visit from an earlier day. Novel Route remembers when you were last there.</p>
-            </div>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="images/nearby.webp" width="540" height="1160" loading="lazy"
-                   alt="The Nearby libraries list showing libraries to visit, nearest first: ones not visited yet, and one last visited 14 days ago, each with its distance and direction">
-            </figure>
-            <div class="step-text">
-              <h2>Repeat</h2>
-              <p>Shelves change all the time. A week after your visit, a library is back on your list to visit, ready for another browse.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="extras">
-      <div class="wrap">
-        <ul class="step-list extra-list">
-          <li>
-            <figure class="shot">
-              <img src="images/walk.webp" width="540" height="1160" loading="lazy"
-                   alt="A planned walk on the map of Prospect: three numbered libraries joined by a green route along the streets, and a card saying 3.5 km on footpaths, back to the start, about 42 minutes walking plus 15 minutes at libraries">
-            </figure>
-            <div class="step-text">
-              <h2>Make a walk of it</h2>
-              <p>Tick a few libraries, or tap them on the map. Novel Route shows how much extra walking each one adds, then maps the route on footpaths.</p>
-            </div>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="images/visits.webp" width="540" height="1160" loading="lazy"
-                   alt="The My visits screen: a 3-week streak, 7 libraries and 12 visits, the area you've fully explored and how far out you've been, and your recent visits">
-            </figure>
-            <div class="step-text">
-              <h2>Keep a streak</h2>
-              <p>Visit a library each week to build a streak, and watch the area you've fully explored grow.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="doors">
-      <div class="wrap">
-        <h2>Read the doors</h2>
-        <p class="section-intro">A library's doors open once you've visited, then close again over the following weeks.</p>
-        <ul class="marker-key">
-          <li><img src="images/marker-never.webp" alt="" width="60" height="80">Not visited yet</li>
-          <li><img src="images/marker-fresh.webp" alt="" width="60" height="80">This week</li>
-          <li><img src="images/marker-recent.webp" alt="" width="60" height="80">This month</li>
-          <li><img src="images/marker-old.webp" alt="" width="60" height="80">Longer ago</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="faq">
-      <div class="wrap narrow">
-        <h2>Questions</h2>
-        <h3>Is it just Adelaide?</h3>
-        <p>
-          No, Novel Route covers all of Australia. Every library registered with
-          Street Library Australia is on the map, wherever it is.
-        </p>
-        <h3>Does it work on iPhone or iPad?</h3>
-        <p>
-          The <a href="/map">map</a> does: it runs in Safari like any web page. The app isn't on
-          iPhone yet, sorry. Novel Route is a free passion project, and Apple charges US$99 a year to
-          publish even free apps, which is hard to justify for a phone I don't own.
-        </p>
-        <h3>Do I need the app to use the map?</h3>
-        <p>
-          No. The <a href="/map">map</a> shows every library, where you are and the nearest ones,
-          with directions, in any browser. The app adds what needs remembering: your visits, walks
-          and streaks.
-        </p>
-      </div>
-    </section>
-
     <section class="about">
       <div class="wrap narrow">
-        <h2>The small print</h2>
-        <p>No account and no ads. The web map doesn't send your location anywhere. In the app, your visit history stays on your phone. The app shares only which libraries were seen, or reported gone, on which day, anonymously, and you can turn that off.</p>
         <p>
-          Library details come from <a href="https://streetlibrary.org.au/">Street Library Australia</a>.
-          If you look after a library that isn't on the map, register it with them and it'll turn up here.
-          Novel Route isn't affiliated with Street Library Australia.
-        </p>
-        <p>
-          Novel Route is a small, free project made by a street library regular.
-          The code is <a href="https://github.com/nicholasnelson/novel-route">on GitHub</a>, and
-          <a href="mailto:hello@novelroute.app">hello@novelroute.app</a> reaches a person.
+          Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a>
+          (not affiliated), where you can register a missing library. Free, no accounts, no ads.
         </p>
       </div>
     </section>
@@ -372,7 +242,7 @@
       <span>&copy; 2026 Nicholas Nelson</span>
       <nav>
         <a href="/map">Map</a>
-        <a href="/testing">App</a>
+        <a href="/app">App</a>
         <a href="/privacy">Privacy</a>
         <a href="https://github.com/nicholasnelson/novel-route">GitHub</a>
         <a href="mailto:hello@novelroute.app">Contact</a>
