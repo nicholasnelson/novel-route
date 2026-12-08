@@ -47,6 +47,7 @@
       <li>When you mark a visit, or that a library wasn't there, the app later tells our server which library and which day, with no name, account or ID, so other readers can see when it was last seen. You can turn this off.</li>
       <li>To show libraries and the map, the app sends the <em>approximate area</em> you're looking at to the library data service and the map provider. It doesn't send your exact position.</li>
       <li>The app counts which of its features get used (from version 1.5.0), with no name, account, ID or location, so we know what to improve. You can turn this off.</li>
+      <li>The website counts page visits and how the map and testing page are used, with no cookies, name, IP address or location.</li>
       <li>If the app crashes, a crash report (with no location and no IP address) is sent to our error-tracking service so we can fix it.</li>
     </ul>
 
@@ -217,13 +218,40 @@
         “Directions” opens Google Maps with the library's location, and “Street Library page” opens
         that library's listing on Street Library Australia's site. Their privacy policies apply.
       </li>
-      <li>The page uses no cookies, usage statistics or crash reporting of its own.</li>
+    </ul>
+
+    <h3>Website statistics</h3>
+    <p>
+      To know whether the website is useful, novelroute.app (including the map) counts how it's used.
+      It uses no cookies, and no name, account, IP address or location goes into these counts.
+    </p>
+    <ul>
+      <li>
+        Each page sends our server a short record: which page, and whether you came from a search
+        engine, social media, another site or nowhere (not the address itself). The map also records
+        when it loads, whether location was allowed, and when a library, “Directions” or “Street
+        Library page” is opened (not which library). The testing page records each sign-up step.
+      </li>
+      <li>
+        These records share a random visit number, kept in your browser only until you close the tab,
+        so we can tell steps in one visit apart from separate visits. They're stored in the same
+        way as the app's usage statistics (above).
+      </li>
+      <li>
+        Cloudflare, which hosts the site, also counts page views with its
+        <a href="https://www.cloudflare.com/web-analytics/">Web Analytics</a>, which uses no cookies
+        and doesn't identify visitors.
+      </li>
+      <li>
+        If your browser sends Global Privacy Control or “Do Not Track”, our own records aren't sent.
+      </li>
+      <li>The site has no crash reporting.</li>
     </ul>
 
     <h2>What we don't do</h2>
     <ul>
       <li>We don't require or offer accounts.</li>
-      <li>We don't include advertising, or analytics from other companies. Usage statistics (above) go only to our own server.</li>
+      <li>We don't include advertising, or analytics from advertising or tracking companies. Usage statistics (above) go only to our own server, apart from Cloudflare's cookieless page counts for the website.</li>
       <li>We don't sell, rent or trade personal information.</li>
       <li>We don't collect information in the background.</li>
     </ul>
