@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import FloatingPanel from './FloatingPanel';
-import { CircleRow, MarkerIcon } from './cards';
+import { CircleKind, CircleRow, MarkerIcon } from './cards';
 import { Freshness } from '../../types';
 import { describeStreak, Streak, streakNote } from '../../store/stats';
 import { relativeDay } from '../../store/freshness';
@@ -29,7 +29,8 @@ type Props = {
   /** Usage statistics ("Help improve Novel Route"). */
   analytics: boolean;
   onAnalyticsChange(on: boolean): void;
-  onShowCircles(): void;
+  /** Show your circles on the map, framed on one of them when given (tapping its row) or on both. */
+  onShowCircles(focus?: CircleKind): void;
   onOpenLibrary(id: string): void;
   onClose(): void;
 };
@@ -96,6 +97,7 @@ function VisitsContent({ streak, libraries, visits, thisMonth, cleared, reach, r
                   area={cleared.area}
                   libraries={cleared.libraries}
                   detail={S.visits.exploredDetail(S.visits.libraries(cleared.libraries))}
+                  onPress={() => onShowCircles('cleared')}
                 />
               )}
               {reach && (
@@ -105,10 +107,11 @@ function VisitsContent({ streak, libraries, visits, thisMonth, cleared, reach, r
                   area={reach.area}
                   libraries={reach.libraries}
                   detail={S.visits.furthestDetail(reach.libraries)}
+                  onPress={() => onShowCircles('reach')}
                 />
               )}
               {!reach && <Text style={styles.circleNote}>{S.visits.secondForFurthest}</Text>}
-              <Pressable onPress={onShowCircles} accessibilityRole="button" hitSlop={8} style={styles.link}>
+              <Pressable onPress={() => onShowCircles()} accessibilityRole="button" hitSlop={8} style={styles.link}>
                 <Ionicons name="map-outline" size={16} color={colors.green} />
                 <Text style={styles.linkText}>{S.visits.showOnMap}</Text>
               </Pressable>

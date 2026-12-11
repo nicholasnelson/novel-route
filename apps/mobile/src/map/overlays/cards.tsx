@@ -413,9 +413,13 @@ function RoundButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.gly
 
 // --- Your circles ---
 
-export function CirclesCard({ cleared, reach, onClose }: {
+export type CircleKind = 'cleared' | 'reach';
+
+export function CirclesCard({ cleared, reach, onShow, onClose }: {
   cleared: { area: string; libraries: number } | null;
   reach: { area: string; libraries: number } | null;
+  /** Tap a row to frame that circle on the map. */
+  onShow?(kind: CircleKind): void;
   onClose(): void;
 }) {
   const styles = useStyles();
@@ -424,8 +428,24 @@ export function CirclesCard({ cleared, reach, onClose }: {
       <View style={styles.row}>
         <View style={styles.grow}>
           <Text style={styles.kicker}>{S.visits.circles}</Text>
-          {cleared && <CircleRow kind="cleared" label={S.visits.explored} area={cleared.area} libraries={cleared.libraries} />}
-          {reach && <CircleRow kind="reach" label={S.visits.furthest} area={reach.area} libraries={reach.libraries} />}
+          {cleared && (
+            <CircleRow
+              kind="cleared"
+              label={S.visits.explored}
+              area={cleared.area}
+              libraries={cleared.libraries}
+              onPress={onShow && (() => onShow('cleared'))}
+            />
+          )}
+          {reach && (
+            <CircleRow
+              kind="reach"
+              label={S.visits.furthest}
+              area={reach.area}
+              libraries={reach.libraries}
+              onPress={onShow && (() => onShow('reach'))}
+            />
+          )}
         </View>
         <CloseButton onPress={onClose} label="Hide circles" />
       </View>
@@ -433,23 +453,42 @@ export function CirclesCard({ cleared, reach, onClose }: {
   );
 }
 
-export function CircleRow({ kind, label, area, libraries, detail }: {
-  kind: 'cleared' | 'reach';
+/** One of "Your circles". With onPress it's a button (shows that circle on the map), with a chevron to say so. */
+export function CircleRow({ kind, label, area, libraries, detail, onPress }: {
+  kind: CircleKind;
   label: string;
   area: string;
   libraries: number;
   detail?: string;
+  onPress?: () => void;
 }) {
   const styles = useStyles();
-  return (
-    <View style={styles.circleRow} accessible accessibilityLabel={`${label} circle: ${area}, ${libraries} libraries. ${detail ?? ''}`}>
+  const colors = usePalette();
+  const accessibilityLabel = `${label} circle: ${area}, ${libraries} libraries. ${detail ?? ''}`;
+  const content = (
+    <>
       <View style={[styles.swatch, kind === 'cleared' ? styles.swatchCleared : styles.swatchReach]} />
       <View style={styles.grow}>
         <Text style={styles.circleLabel}>{label}</Text>
         <Text style={styles.circleDetail} numberOfLines={2}>{detail ?? S.visits.libraries(libraries)}</Text>
       </View>
       <Text style={styles.circleArea}>{area}</Text>
-    </View>
+      {onPress && <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} />}
+    </>
+  );
+  if (!onPress) {
+    return <View style={styles.circleRow} accessible accessibilityLabel={accessibilityLabel}>{content}</View>;
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={S.visits.showOnMap}
+      style={({ pressed }) => [styles.circleRow, styles.circleRowTappable, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -694,6 +733,9 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingVertical: 5,
+  },
+  circleRowTappable: {
+    minHeight: TOUCH,
   },
   swatch: {
     width: 24,

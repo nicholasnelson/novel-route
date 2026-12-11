@@ -12,6 +12,7 @@ import MapKey from './overlays/MapKey';
 import YourVisits, { RecentVisit } from './overlays/YourVisits';
 import {
   AddMissingCard,
+  CircleKind,
   CirclesCard,
   DirectionReference,
   HintCard,
@@ -1030,12 +1031,14 @@ export default function MapScreen() {
     reach: circles?.reach ? { area: formatArea(circleAreaKm2(circles.reach)), libraries: circles.reach.libraries } : null,
   };
 
-  const showCircles = () => {
+  const showCircles = (focus?: CircleKind) => {
     setVisitsOpen(false);
     setSelectedId(null);
     setCirclesShown(true);
-    // Frame both circles (at least a few streets across, so a tiny one doesn't zoom in forever).
-    const shown = [circles?.reach, circles?.cleared].filter((c): c is NonNullable<typeof c> => !!c);
+    // Frame the circle that was tapped, or both (at least a few streets across, so a tiny one
+    // doesn't zoom in forever). Both stay drawn either way.
+    const framed = focus ? [circles?.[focus]] : [circles?.reach, circles?.cleared];
+    const shown = framed.filter((c): c is NonNullable<typeof c> => !!c);
     const points = shown.flatMap((c) =>
       circleRing({ ...c, radiusM: Math.max(c.radiusM, MIN_FRAME_RADIUS_M) }, 8).map(([longitude, latitude]) => ({ latitude, longitude }))
     );
@@ -1224,7 +1227,7 @@ export default function MapScreen() {
       />
     );
   } else if (circlesShown && circles) {
-    bottomCard = <CirclesCard cleared={circleStats.cleared} reach={circleStats.reach} onClose={() => setCirclesShown(false)} />;
+    bottomCard = <CirclesCard cleared={circleStats.cleared} reach={circleStats.reach} onShow={showCircles} onClose={() => setCirclesShown(false)} />;
   } else if (searchPlace && aroundPlace) {
     const nearest = aroundPlace.nearest;
     bottomCard = (
