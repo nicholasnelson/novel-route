@@ -34,6 +34,12 @@ goes to closed testing.
    This moves that exact build from internal to the closed (alpha) track.
    Google reviews closed-track changes before testers get them. Add
    `-F dry_run=true` to check the change with Google without making it.
+   Started without inputs (for example from the Expo dashboard or Expo's MCP
+   tools), it promotes the newest internal build, so only start it after the
+   approval.
+
+   To check the key without any risk, run
+   `.eas/workflows/check-promote-key.yml`, which is always a dry run.
 7. **Wrap up.** Merge the pull request and add the release to
    `docs/testing-log.md`.
 
