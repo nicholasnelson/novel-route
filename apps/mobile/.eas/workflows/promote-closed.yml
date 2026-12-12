@@ -25,7 +25,7 @@ jobs:
     environment: production
     env:
       VERSION_CODE: ${{ inputs.version_code || '' }}
-      DRY_RUN: ${{ inputs.dry_run || false }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
     steps:
       - uses: eas/checkout
       - name: Promote with the Play Developer API

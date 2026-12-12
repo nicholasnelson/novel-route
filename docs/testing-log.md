@@ -23,6 +23,7 @@ the track the feedback came through: Internal Test, Closed Test, Open Test or Pr
 | 2026-11-11 | 1.4.0 (build 24): dark mode and shorter wording; released to internal testers; sent to Google for closed-testing review. Email to testers sent through the Google Group (1.3.0 and 1.4.0 changes, production access applied for, feedback still welcome). |
 | 2026-11-12 | Production access refused: Google says the app needs more testing. Closed test continues. Follow-up email to testers: stay in the group, use the app when out near libraries, log visits, and send feedback (with example questions to answer). |
 | 2026-11-25 | 1.5.0 (build 25): plainer visit wording, "You were the last to see it", usage statistics (Data safety form updated); released to internal testers and sent for review. |
+| 2026-12-12 | 1.7.0 (build 28): tap a circle in My visits to show it on the map; first release through the new pipeline (cloud build to internal testing, then promoted to closed testing and sent for review). |
 
 ## Feedback and changes
 
@@ -44,6 +45,7 @@ Newest last. "Build" is the first build with the change.
 | 2026-11-10 | Closed Test | Enjoyed seeing every visited library in their area on the planner's map, where markers aren't grouped as they are on the main map. | Groups on the main map show how many you've visited (the ring is green for that share, amber for the rest), and markers only group where they would overlap, up to street level. | 20 |
 | 2026-11-10 | Closed Test | Often visits libraries that no longer exist; would like to see when another user last visited one. | Shared visits: marking a visit anonymously reports that the library was seen that day (on by default, explained first, can be turned off), and "Not there?" reports the opposite. Each library's drawer shows when another reader last saw it, or reported it not there. | 20 |
 | 2026-11-23 | Closed Test | Used it on holiday on the NSW South Coast: "the app was so good". Saw "last seen by a reader" on one library one day, then not again; couldn't work out how to update the app; thought there was a profile because they believed another reader's name was shown. Asked for an "Add a new library" button (photo and address, passed on to Street Library), instead of messaging Street Library with them. | The last-seen line no longer disappears after your own visit: it says "You were the last to see it, 3 days ago". "Last seen by a reader" became "Someone else saw it", so it can't be read as a name (the app has no names or profiles). "Add a missing library" is already built on a branch held back from release. | 25 |
+| 2026-12-11 | Tester email | Tapping "Fully explored" in My visits should go to that view (the explored circle on the map). | "Fully explored" and "Furthest out" are now tappable: each opens the map framed on that circle (before, only "Show on map" worked, and it framed both). The circles card on the map lets you switch between them. | 28 |
 
 ## Other changes during testing
 
