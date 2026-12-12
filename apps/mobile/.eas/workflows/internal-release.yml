@@ -1,0 +1,32 @@
+# Builds Novel Route in the cloud and sends it to the Play internal testing
+# track. Uses one of the month's free Android cloud builds, so it only runs
+# when started by hand:
+#   cd apps/mobile && npx eas-cli workflow:run .eas/workflows/internal-release.yml
+# See docs/release-pipeline.md.
+name: Internal release (Android)
+run_name: Internal release ${{ inputs.message || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        type: string
+        required: false
+        description: 'Short note for the build, such as the feature it carries'
+
+jobs:
+  build_android:
+    name: Build Android (production)
+    type: build
+    params:
+      platform: android
+      profile: production
+      message: ${{ inputs.message || 'Internal release' }}
+
+  submit_android:
+    name: Send to internal testing
+    type: submit
+    needs: [build_android]
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: production

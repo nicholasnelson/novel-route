@@ -1,0 +1,38 @@
+# Moves a build that is already on internal testing to closed testing (the
+# Play "alpha" track). Run it only after Nic approves the internal build:
+#   cd apps/mobile && npx eas-cli workflow:run .eas/workflows/promote-closed.yml -F version_code=26
+# Needs GOOGLE_PLAY_PROMOTE_KEY, a file variable in the production
+# environment holding the service account's JSON key. See docs/release-pipeline.md.
+name: Promote to closed testing (Android)
+run_name: Promote ${{ inputs.version_code || 'latest internal build' }} to closed testing${{ inputs.dry_run && ' (dry run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        type: string
+        required: false
+        description: 'Version code to promote. Leave empty for the newest internal build.'
+      dry_run:
+        type: boolean
+        required: false
+        default: false
+        description: 'Check the change with Google without making it'
+
+jobs:
+  promote:
+    name: Promote internal build to closed testing
+    environment: production
+    env:
+      VERSION_CODE: ${{ inputs.version_code || '' }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - uses: eas/checkout
+      - name: Promote with the Play Developer API
+        run: |
+          ARGS="--from internal --to alpha"
+          if [ -n "$VERSION_CODE" ]; then ARGS="$ARGS --version-code $VERSION_CODE"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          SCRIPT=scripts/play-promote.mjs
+          [ -f "$SCRIPT" ] || SCRIPT=apps/mobile/scripts/play-promote.mjs
+          node "$SCRIPT" $ARGS
