@@ -1,0 +1,137 @@
+# Deploy the API (apps/server) and the website (apps/site) to Cloudflare when main changes
+# (docs/release-pipeline.md "Server and site"). The phone app is released separately, through EAS.
+#
+# Safeguards: CI runs first and must pass; the Cloudflare token is a secret of the `production`
+# environment, which only main can use, so pull requests (forks included) never see it; deploys
+# run one at a time; each deploy is checked against the live site and turns red if it's broken.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  # "Run workflow" in the Actions tab: deploy main as it is now.
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [both, server, site]
+        default: both
+
+permissions:
+  contents: read
+
+# Never two deploys at once, and never cancel one halfway (a migration may have run).
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  changes:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.pick.outputs.server }}
+      site: ${{ steps.pick.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.target }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            [ "$TARGET" != site ] && server=true || server=false
+            [ "$TARGET" != server ] && site=true || site=false
+          elif [ -z "$BEFORE" ] || [ -z "${BEFORE//0/}" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # No usable previous commit (first push, or history rewritten): deploy both.
+            server=true; site=true
+          else
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "$files"
+            # The server bundles packages/shared, and the lockfile pins both apps' dependencies.
+            echo "$files" | grep -qE '^(apps/server/|packages/|package-lock\.json$)' && server=true || server=false
+            echo "$files" | grep -qE '^(apps/site/|package-lock\.json$)' && site=true || site=false
+          fi
+          echo "server=$server" >> "$GITHUB_OUTPUT"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "Deploy server: $server, site: $site"
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      # New migrations first, so the new code never runs against an old schema. Migrations only
+      # ever add (CI rejects edits to shipped ones), so the old code keeps working meanwhile.
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply novel-route --remote
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Check the live API
+        run: |
+          check() {
+            for attempt in 1 2 3 4 5; do
+              if curl -fsS --max-time 60 "https://api.novelroute.app$1" -o /tmp/body.json \
+                && node -e "$2" /tmp/body.json; then
+                echo "$1 ok"; return 0
+              fi
+              echo "$1 not ok yet (attempt $attempt)"; sleep 10
+            done
+            echo "::error title=Deploy check failed::$1 is not answering correctly. Roll back under Workers & Pages > novel-route-api > Deployments."
+            return 1
+          }
+          check /v1/config "const b = JSON.parse(require('fs').readFileSync(process.argv[1])); if (!('mapStyleUrl' in b)) process.exit(1)"
+          check /v1/snapshot "const b = JSON.parse(require('fs').readFileSync(process.argv[1])); if (!Array.isArray(b.libraries) || b.libraries.length === 0) process.exit(1)"
+
+  site:
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Check the live site
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 30 https://novelroute.app/ -o /tmp/index.html && grep -qi 'novel route' /tmp/index.html; then
+              echo "Site ok"; exit 0
+            fi
+            echo "Site not ok yet (attempt $attempt)"; sleep 10
+          done
+          echo "::error title=Deploy check failed::novelroute.app is not answering correctly. Roll back under Workers & Pages > novel-route-site > Deployments."
+          exit 1

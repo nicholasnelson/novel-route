@@ -80,3 +80,37 @@ as in step 6.
   (it fails with "version code was already uploaded"), which is why
   promotion uses the Play Developer API.
 - Never commit a key file. `.gitignore` blocks the usual names.
+
+## Server and site
+
+The API (`apps/server`) and the website (`apps/site`) deploy themselves from
+GitHub Actions (`.github/workflows/deploy.yml`, set up 2026-12-14). Merging to
+main is the approval: Claude merges only when Nic says so.
+
+1. A push to main runs CI first. Nothing deploys unless it passes.
+2. The server deploys when `apps/server/`, `packages/` or the lockfile
+   changed: new D1 migrations are applied, then `wrangler deploy`. The site
+   deploys when `apps/site/` or the lockfile changed.
+3. Each deploy then checks the live site (`/v1/config` and `/v1/snapshot` for
+   the API, the home page for the site) and fails the run if either is wrong.
+4. **Rollback:** Cloudflare dashboard > Workers & Pages > the Worker >
+   Deployments, then roll back to the previous version. A migration is not
+   rolled back with it (D1 Time Travel can restore the database).
+
+To deploy main without a new commit (for example after changing a secret), use
+**Run workflow** on the Deploy workflow in the Actions tab and pick server,
+site or both.
+
+Setup:
+
+- GitHub environment `production`, limited to the `main` branch. Its
+  secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Pull requests
+  never run in it, so they can't read the token.
+- The token: Cloudflare dashboard > My Profile > API Tokens, "Edit Cloudflare
+  Workers" template, plus Account > D1 > Edit. Account resources: only this
+  account; zone resources: only `novelroute.app`; with an expiry date (renew
+  it before then, or deploys start failing).
+- Branch protection on main: the CI `check` must pass before a merge.
+- Secrets used by the Worker itself (`SENTRY_DSN`) stay in Cloudflare and are
+  kept across deploys.
+
