@@ -1,0 +1,7 @@
+# Built by build.mjs from web/ and from npm (wrangler runs it before dev and deploy); not edited by hand.
+/public/map.js
+/public/stats.js
+/public/spin.js
+/public/testing.js
+/public/*.js.map
+/public/vendor/

@@ -1,4 +1,4 @@
-// Home page headline animation (moved out of index.html so the Content-Security-Policy can
+// Home page headline animation (kept out of index.html so the Content-Security-Policy can
 // allow scripts from this site only, with no inline script).
 // The headline's last word starts on "adventure", riffles through a random handful of genres
 // (slow, fast, then slow) and settles on "read", like turning
@@ -10,10 +10,12 @@
 // word's right half is revealed exactly where the page's edge has swept past it, and the old
 // word's left half is hidden exactly where the landing page lies over it.
 // Runs once; skipped for reduced motion.
+export {};
+
 (function () {
-  var el = document.getElementById('spin');
-  var text = el && el.querySelector('.spin-text');
-  if (!text || !window.requestAnimationFrame || !window.matchMedia ||
+  const el = document.getElementById('spin');
+  const text = el?.querySelector<HTMLElement>('.spin-text');
+  if (!el || !text || !window.requestAnimationFrame || !window.matchMedia ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var GENRES = [
@@ -27,20 +29,20 @@
   var BEND = 12; // degrees between neighbouring strips at mid-turn
 
   el.setAttribute('aria-hidden', 'true');
-  function measure(word) {
-    text.textContent = word + '.';
-    return text.getBoundingClientRect().width;
+  function measure(word: string): number {
+    text!.textContent = word + '.';
+    return text!.getBoundingClientRect().width;
   }
   // The spread is as wide as "adventure", so the fold never moves; wider genres sit this one out.
   var width = measure('adventure');
   var pool = GENRES.filter(function (g) { return measure(g) <= width; });
-  var picks = [];
+  var picks: string[] = [];
   while (picks.length < FLIPS && pool.length) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   var words = ['adventure'].concat(picks, ['read']).map(function (w) { return w + '.'; });
   // Everything sits on whole device pixels: the turning page is drawn on its own 3D layer,
   // which snaps to them, so anything fractional would visibly jump as a turn starts.
   var dpr = window.devicePixelRatio || 1;
-  var snap = function (px) { return Math.round(px * dpr) / dpr; };
+  var snap = function (px: number) { return Math.round(px * dpr) / dpr; };
   var fontSize = parseFloat(getComputedStyle(el).fontSize);
   width = Math.ceil((width + 2) * dpr / (2 * STRIPS)) * (2 * STRIPS) / dpr; // halves and strips whole too
   var spine = width / 2;
@@ -53,14 +55,14 @@
   el.style.left = (snap(at.left) - at.left) + 'px';
   el.style.top = (snap(at.top) - at.top) + 'px';
 
-  function box(className, left, w) {
+  function box(className: string, left: number, w: number): HTMLSpanElement {
     var b = document.createElement('span');
     b.className = className;
     b.style.left = left + 'px';
     b.style.width = w + 'px';
     return b;
   }
-  function ink(word, left) {
+  function ink(word: string, left: number): HTMLSpanElement {
     var s = document.createElement('span');
     s.className = 'ink';
     s.textContent = word;
@@ -68,7 +70,7 @@
     s.style.top = padTop + 'px';
     return s;
   }
-  function turn(from, to, duration, done) {
+  function turn(from: string, to: string, duration: number, done: () => void): void {
     var book = document.createElement('span');
     book.className = 'book';
     book.style.top = -padTop + 'px';
@@ -80,9 +82,9 @@
     book.appendChild(leftPage);
     book.appendChild(rightPage);
 
-    var strips = [];
-    var faces = [];
-    var parent = book;
+    var strips: HTMLSpanElement[] = [];
+    var faces: [HTMLSpanElement, HTMLSpanElement][] = [];
+    var parent: HTMLSpanElement = book;
     for (var k = 0; k < STRIPS; k++) {
       var strip = box('strip', k === 0 ? spine : stripWidth, stripWidth);
       var front = box('face', 0, stripWidth);
@@ -102,7 +104,7 @@
     // stays that way.
     var covered = spine;
     var landed = 0;
-    function render(t) {
+    function render(t: number): void {
       var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2;
       var bend = -BEND * Math.sin(Math.PI * t); // the free edge leads, then the page flattens
       var angle = 0;
@@ -129,11 +131,11 @@
     // Set up the first frame before anything is on screen, so no paint ever shows the
     // old and new words on top of each other.
     render(0);
-    text.textContent = to; // underneath, for layout and the final frame
-    text.style.color = 'transparent';
-    el.appendChild(book);
-    var start = null;
-    requestAnimationFrame(function frame(now) {
+    text!.textContent = to; // underneath, for layout and the final frame
+    text!.style.color = 'transparent';
+    el!.appendChild(book);
+    var start: number | null = null;
+    requestAnimationFrame(function frame(now: number) {
       if (start === null) start = now;
       var t = Math.min(1, (now - start) / duration);
       render(t);
@@ -143,11 +145,11 @@
   }
 
   var i = 0;
-  function next() {
+  function next(): void {
     if (i === words.length - 1) {
-      text.style.width = '';
-      text.style.color = '';
-      el.removeAttribute('aria-hidden');
+      text!.style.width = '';
+      text!.style.color = '';
+      el!.removeAttribute('aria-hidden');
       return;
     }
     var from = words[i];

@@ -2,15 +2,20 @@
   "name": "@novel-route/site",
   "version": "1.0.0",
   "private": true,
-  "description": "novelroute.app landing page and privacy policy (Cloudflare Workers static assets)",
+  "description": "novelroute.app website (Cloudflare Workers static assets; browser scripts built from web/)",
   "scripts": {
+    "build": "node build.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
+    "lint": "eslint src web build.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261007.1",
+    "@novel-route/shared": "*",
+    "@types/geojson": "^7946.0.16",
+    "esbuild": "0.28.2",
+    "mapbox-gl": "3.36.1",
     "typescript": "~6.0.3",
     "wrangler": "^4.171.1"
   }

@@ -16,7 +16,7 @@ export const DAY_BUCKETS = ['0', '1', '2-7', '8-30', '30+'] as const;
 export const HINT_NAMES = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing', 'analytics'] as const;
 
 /**
- * Website (novelroute.app) events, sent by apps/site/public/stats.js. They reuse the app's text
+ * Website (novelroute.app) events, sent by apps/site/web/stats.ts. They reuse the app's text
  * columns (Analytics Engine allows 20 blobs and 19 are taken): `screen` is the page, `source` where
  * the visitor came from, `result` the outcome. Never a URL, query, referrer address or position.
  */

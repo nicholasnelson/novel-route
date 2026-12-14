@@ -125,8 +125,9 @@ through the testing sign-up.
 - **Page visits and referrers:** Cloudflare Web Analytics, switched on for the zone in the
   Cloudflare dashboard (the beacon is added at the edge; nothing in the repo). Cookieless. View it
   in the dashboard under *Analytics & Logs → Web Analytics* (novelroute.app).
-- **Map use and the sign-up funnel:** `apps/site/public/stats.js` posts to the same `POST /v1/events`
-  (CORS allows novelroute.app). Context `os: "web"`, `appVersion` = the site version in stats.js.
+- **Map use and the sign-up funnel:** `apps/site/web/stats.ts` posts to the same `POST /v1/events`
+  (CORS allows novelroute.app). Its event names and values are typed from the shared allowlist, so
+  the type check fails if they drift. Context `os: "web"`, `appVersion` = the site version in stats.ts.
   A random visit ID in the tab's `sessionStorage` links one visit's events (gone when the tab
   closes). Nothing is sent under Global Privacy Control / Do Not Track, or off novelroute.app.
   The events reuse the app's text columns (Analytics Engine allows 20 blobs, 19 are used):

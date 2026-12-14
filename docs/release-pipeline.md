@@ -90,7 +90,8 @@ main is the approval: Claude merges only when Nic says so.
 1. A push to main runs CI first. Nothing deploys unless it passes.
 2. The server deploys when `apps/server/`, `packages/` or the lockfile
    changed: new D1 migrations are applied, then `wrangler deploy`. The site
-   deploys when `apps/site/` or the lockfile changed.
+   deploys when `apps/site/`, `packages/` or the lockfile changed (its browser
+   scripts bundle `packages/shared`; `wrangler deploy` builds them first).
 3. Each deploy then checks the live site (`/v1/config` and `/v1/snapshot` for
    the API, the home page for the site) and fails the run if either is wrong.
 4. **Rollback:** Cloudflare dashboard > Workers & Pages > the Worker >
