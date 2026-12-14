@@ -81,8 +81,9 @@ What this means:
 
 | Limit | Expected use |
 |---|---|
-| D1 reads, 5M/day | Only edge-cache misses reach D1. A fresh tile: 1 tile row + its libraries (up to a few hundred in a city). A non-fresh tile adds its area's recent circles (tens to ~100 rows). The snapshot reads every library (~6k rows) per miss, a few times a day per data centre. |
+| D1 reads, 5M/day | Only edge-cache misses reach D1. A fresh tile: 1 tile row + its libraries (up to a few hundred in a city). A non-fresh tile adds its area's recent circles (tens to ~100 rows). The snapshot reads every library (~6k rows) at most 24 times a day, from the cron (plus a version check of the same rows, also at most hourly). |
 | D1 writes, 100k/day | ~1–9 circle rows per call + changed libraries + a few tile/meta rows. Bounded by the daily caps: request-triggered calls 2,000/day (~25k rows at most), seeds 300 calls and a 20k-row budget. |
+| KV, 1k writes and 100k reads/day | Snapshot only: at most 24 writes a day from the cron, and one read per snapshot edge-cache miss. |
 | Worker requests, 100k/day | Likely the first ceiling: every tile request runs the Worker, even on an edge-cache hit. One client looping at the per-IP limit could use it up in a few hours (see "Abuse protection"). |
 | Street Library | Seeds ~100–150 calls/day, plus on-view refreshes (at most once per area per 24 h, whatever the number of users). |
 
@@ -145,7 +146,8 @@ Every library the server knows, so the app has the whole map from its first laun
 
 - About 1.6 MB of JSON for ~6k libraries; Cloudflare compresses it on the way out (~490 KB brotli).
 - `version` (row count, latest `last_seen`, latest `removed_at`) changes whenever any library does. It's the weak `ETag`, so an unchanged snapshot is a `304`.
-- SQLite builds the JSON (`json_group_array`, in 8 groups to stay under D1's 2 MB value limit) and the Worker only joins strings: the free plan allows ~10 ms CPU per request. Measured: 10–28 ms on a miss (no errors), ~1.5 ms on a hit. Responses are edge-cached for 6 h, so misses are rare. If misses ever start failing, write the snapshot to KV or R2 from the cron instead.
+- SQLite builds the JSON (`json_group_array`, in 8 groups to stay under D1's 2 MB value limit) and the Worker only joins strings: the free plan allows ~10 ms CPU per request. Measured: 10–28 ms on a build (no errors), ~1.5 ms on a hit.
+- **Prebuilt in KV** (since 2026-12-14, `src/snapshot.ts`): building on an edge-cache miss timed out (HTTP 504) for Play's US pre-launch devices, whose data centres were always cold. Now the cron, once an hour at most, compares the libraries' `version` with the stored copy and rebuilds it into the KV namespace `SNAPSHOT` (key `snapshot`, with `version` and `generatedAt` as metadata) when it changed or is 6 h old. That's at most 24 builds and KV writes a day. A request that misses the 6 h edge cache reads that one KV value. If KV is empty, or its copy is over 12 h old (the cron stopped), the request builds from D1 as before and stores the result. Responses, `ETag` and `304`s are unchanged, so the app needed no update. Rebuild failures go to Sentry (`where: snapshot`).
 - It only repackages the server's cache: no upstream calls.
 - **CORS:** `/v1/snapshot` and `/v1/sightings` (only) answer cross-origin `GET`s from `https://novelroute.app` and `localhost:8787` (`WEB_ORIGINS` in `src/index.ts`), for the web map (docs/maps.md). Other sites get no CORS headers.
 

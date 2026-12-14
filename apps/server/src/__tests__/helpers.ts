@@ -109,3 +109,24 @@ export function deferred() {
   const tasks: Promise<unknown>[] = [];
   return { defer: (task: Promise<unknown>) => { tasks.push(task); }, settle: () => Promise.all(tasks.splice(0)) };
 }
+
+/** An in-memory KV namespace: the get/put calls the snapshot uses, with metadata. */
+export function createTestKV() {
+  const store = new Map<string, { value: string; metadata: unknown }>();
+  const kv = {
+    store,
+    puts: 0,
+    async put(key: string, value: string, options?: { metadata?: unknown }) {
+      kv.puts++;
+      store.set(key, { value, metadata: options?.metadata ?? null });
+    },
+    async get(key: string) {
+      return store.get(key)?.value ?? null;
+    },
+    async getWithMetadata(key: string) {
+      const entry = store.get(key);
+      return { value: entry?.value ?? null, metadata: entry?.metadata ?? null, cacheStatus: null };
+    },
+  };
+  return kv as typeof kv & KVNamespace;
+}

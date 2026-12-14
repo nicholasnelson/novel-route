@@ -239,6 +239,14 @@ export async function snapshotParts(db: D1Database): Promise<{ parts: string[]; 
   return { parts: results.map((r) => r.part), version: `${count}-${seen}-${removed}` };
 }
 
+/** The snapshot version alone (the same string snapshotParts returns), without building any JSON. */
+export async function snapshotVersion(db: D1Database): Promise<string> {
+  const row = await db
+    .prepare('SELECT count(*) AS n, max(last_seen) AS seen, max(coalesce(removed_at, 0)) AS removed FROM libraries')
+    .first<{ n: number; seen: number | null; removed: number | null }>();
+  return `${row?.n ?? 0}-${Math.max(0, row?.seen ?? 0)}-${Math.max(0, row?.removed ?? 0)}`;
+}
+
 export async function getLibrary(db: D1Database, id: string): Promise<LibraryRow | null> {
   return db.prepare('SELECT * FROM libraries WHERE id = ?').bind(id).first<LibraryRow>();
 }
