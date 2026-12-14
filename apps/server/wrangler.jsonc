@@ -23,9 +23,8 @@
   ],
   // The prebuilt snapshot (src/snapshot.ts): the cron writes it at most hourly, so a cold edge
   // cache reads one KV value instead of building ~1.6 MB of JSON from D1. Free plan: 1k writes a day.
-  // TODO before deploying: replace the id with the namespace created by
-  // `npx wrangler kv namespace create novel-route-snapshot`.
-  "kv_namespaces": [{ "binding": "SNAPSHOT", "id": "REPLACE_WITH_SNAPSHOT_NAMESPACE_ID" }],
+  // Namespace novel-route-snapshot (created 2026-12-14).
+  "kv_namespaces": [{ "binding": "SNAPSHOT", "id": "3f217cf922b443e1ab1ac6ddffefaf18" }],
   // Per-client request limit (see docs/server.md "Abuse protection"). One request per tile, so
   // a zoomed-out view with retries can need a few dozen a minute.
   "ratelimits": [
