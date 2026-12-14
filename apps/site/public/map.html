@@ -20,12 +20,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- Filled in by src/index.ts from the MAPBOX_TOKEN secret (a public, URL-restricted token). -->
   <meta name="mapbox-token" content="">
-  <!-- Start the connections the page needs while the HTML and CSS arrive. -->
+  <!-- Start the connections the page needs while the HTML and CSS arrive (Mapbox for the map's style and tiles). -->
   <link rel="preconnect" href="https://api.mapbox.com">
   <link rel="preconnect" href="https://api.novelroute.app" crossorigin>
   <link rel="icon" type="image/png" href="images/favicon-64.png">
   <link rel="apple-touch-icon" href="images/icon-180.png">
-  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.36.1/mapbox-gl.css">
+  <!-- Mapbox GL JS is served from this site (copied from npm by build.mjs; version in package.json). -->
+  <link rel="stylesheet" href="vendor/mapbox-gl.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="map.css">
 </head>
@@ -66,7 +67,7 @@
   </main>
 
   <script src="stats.js" defer></script>
-  <script src="https://api.mapbox.com/mapbox-gl-js/v3.36.1/mapbox-gl.js" defer></script>
+  <script src="vendor/mapbox-gl.js" defer></script>
   <script src="map.js" defer></script>
 </body>
 </html>

@@ -58,9 +58,10 @@ jobs:
           else
             files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             echo "$files"
-            # The server bundles packages/shared, and the lockfile pins both apps' dependencies.
+            # The server and the site's browser scripts bundle packages/shared, and the lockfile pins
+            # both apps' dependencies.
             echo "$files" | grep -qE '^(apps/server/|packages/|package-lock\.json$)' && server=true || server=false
-            echo "$files" | grep -qE '^(apps/site/|package-lock\.json$)' && site=true || site=false
+            echo "$files" | grep -qE '^(apps/site/|packages/|package-lock\.json$)' && site=true || site=false
           fi
           echo "server=$server" >> "$GITHUB_OUTPUT"
           echo "site=$site" >> "$GITHUB_OUTPUT"

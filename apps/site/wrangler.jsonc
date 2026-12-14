@@ -3,6 +3,11 @@
   "name": "novel-route-site",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  // Builds web/*.ts into public/ and copies Mapbox GL JS into public/vendor/ before dev and deploy.
+  "build": {
+    "command": "node build.mjs",
+    "watch_dir": "web"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

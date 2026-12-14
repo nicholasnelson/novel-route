@@ -59,7 +59,7 @@ export const WEB_ORIGINS = ['https://novelroute.app', 'http://localhost:8787', '
 const webCors = cors({ origin: WEB_ORIGINS, allowMethods: ['GET'], exposeHeaders: ['ETag'], maxAge: 86400 });
 app.use('/v1/snapshot', webCors);
 app.use('/v1/sightings', webCors);
-// The website's usage statistics (apps/site/public/stats.js). It posts text/plain so browsers
+// The website's usage statistics (apps/site/web/stats.ts). It posts text/plain so browsers
 // skip the preflight, but the OPTIONS answer is there for any that send one.
 app.use('/v1/events', cors({ origin: WEB_ORIGINS, allowMethods: ['POST'], allowHeaders: ['Content-Type'], maxAge: 86400 }));
 

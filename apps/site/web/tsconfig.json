@@ -1,0 +1,15 @@
+{
+  // The browser scripts (built into public/ by build.mjs). src/ is the Worker and has its own config.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["geojson"]
+  },
+  "include": ["."]
+}

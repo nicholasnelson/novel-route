@@ -13,15 +13,16 @@ interface Env {
 }
 
 /**
- * What the pages may load. Scripts come only from this site, Mapbox GL JS (the web map) and
- * Cloudflare Web Analytics (injected by Cloudflare); there is no inline script, so injected markup
- * can't run code. Mapbox GL needs blob: workers, data:/blob: images and its tile and style hosts
- * (docs.mapbox.com, "CSP directives"). Inline styles stay allowed: Mapbox GL sets them.
+ * What the pages may load. Scripts come only from this site (Mapbox GL JS included: build.mjs copies
+ * it into public/vendor/) and Cloudflare Web Analytics (injected by Cloudflare); there is no inline
+ * script, so injected markup can't run code. Mapbox GL needs blob: workers, data:/blob: images and
+ * its tile and style hosts (docs.mapbox.com, "CSP directives"). Inline styles stay allowed: Mapbox
+ * GL sets them.
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' https://api.mapbox.com https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline' https://api.mapbox.com",
+  "script-src 'self' https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.mapbox.com",
   "font-src 'self'",
   "connect-src 'self' https://api.novelroute.app https://*.mapbox.com https://cloudflareinsights.com",
@@ -64,7 +65,7 @@ function isMapPage(pathname: string): boolean {
   return pathname === '/map' || pathname === '/map/' || pathname === '/map.html';
 }
 
-/** Puts the Mapbox token into the page's `<meta name="mapbox-token">`, where map.js reads it. */
+/** Puts the Mapbox token into the page's `<meta name="mapbox-token">`, where map.ts reads it. */
 function withMapboxToken(response: Response, token: string): Response {
   return new HTMLRewriter()
     .on('meta[name="mapbox-token"]', {
