@@ -1,10 +1,10 @@
-# Type-check, lint and test every workspace (app, server, shared, site) on each push and PR.
+# Type-check, lint and test every workspace (app, server, shared, site) on each PR. On main it
+# runs as the first job of deploy.yml, so a deploy only follows a green check.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
