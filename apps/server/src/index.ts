@@ -6,7 +6,8 @@ import { checkIn, initMonitoring, reportError } from './monitoring';
 import { addReport, countReportToday, DEFAULT_REPORT_ALERT_PER_DAY, isReportDate, recentSightings } from './reports';
 import { parseBatch, toDataPoint } from './events';
 import { runSeeds } from './seeds';
-import { getLibrary, snapshotParts } from './store';
+import { buildSnapshot, readStoredSnapshot, refreshSnapshot, storeSnapshot } from './snapshot';
+import { getLibrary } from './store';
 
 export type Env = {
   DB: D1Database;
@@ -23,6 +24,11 @@ export type Env = {
   MAP_STYLE_URL?: string;
   MIN_APP_VERSION?: string;
   MESSAGE?: string;
+  /**
+   * KV namespace holding the prebuilt snapshot (src/snapshot.ts). Optional so tests can run
+   * without it; unset, every edge-cache miss builds the snapshot from D1.
+   */
+  SNAPSHOT?: KVNamespace;
   /** Sentry DSN for server errors and the seed cron monitor (a secret; docs/monitoring.md). Unset: off. */
   SENTRY_DSN?: string;
 };
@@ -98,7 +104,7 @@ app.get('/v1/tiles/:tile', async (c) => {
   return c.body(body, 200, { 'Content-Type': 'application/json', ETag: etag, 'Cache-Control': 'no-cache' });
 });
 
-/** The snapshot is cached at the edge for this long, so each data centre reads D1 a few times a day. */
+/** The snapshot is cached at the edge for this long, so each data centre reads KV a few times a day. */
 const SNAPSHOT_CACHE_SECONDS = 6 * 60 * 60;
 
 /**
@@ -117,13 +123,24 @@ app.get('/v1/snapshot', async (c) => {
   if (hit) {
     body = await hit.text();
   } else {
-    const { parts, version } = await snapshotParts(c.env.DB);
+    // The copy the cron keeps in KV; built from D1 only when it's missing or too old.
+    const now = Date.now();
+    const kv = c.env.SNAPSHOT;
+    let snapshot = kv ? await readStoredSnapshot(kv, now) : null;
+    if (!snapshot) {
+      snapshot = await buildSnapshot(c.env.DB, now);
+      if (kv) {
+        const built = snapshot;
+        c.executionCtx.waitUntil(
+          // Concurrent misses can race to write; the cron reports KV failures, so just log here.
+          storeSnapshot(kv, c.env.DB, built).catch((err) => console.error('Snapshot store failed', err))
+        );
+      }
+    }
     // Weak, like the tile ETags: Cloudflare would weaken a strong one when it compresses the body.
-    etag = `W/"${version}"`;
+    etag = `W/"${snapshot.version}"`;
     if (c.req.header('If-None-Match') === etag) return c.body(null, 304, { ETag: etag });
-    // Each part is a JSON array; splice their contents into one.
-    const rows = parts.map((p) => p.slice(1, -1)).filter((p) => p.length > 0).join(',');
-    body = `{"version":${JSON.stringify(version)},"generatedAt":"${new Date().toISOString()}","libraries":[${rows}]}`;
+    body = snapshot.body;
     if (cache) {
       const cached = new Response(body, {
         headers: { 'Content-Type': 'application/json', ETag: etag, 'Cache-Control': `public, max-age=${SNAPSHOT_CACHE_SECONDS}` },
@@ -244,10 +261,11 @@ app.onError(async (err, c) => {
 
 export default {
   fetch: app.fetch,
-  /** Cron Trigger: keep the seed cities covered (see seeds.ts). */
+  /** Cron Trigger: keep the seed cities covered (see seeds.ts) and the stored snapshot current. */
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     initMonitoring(env.SENTRY_DSN);
     ctx.waitUntil(seedRun(env.DB));
+    if (env.SNAPSHOT) ctx.waitUntil(snapshotRun(env.DB, env.SNAPSHOT));
   },
 } satisfies ExportedHandler<Env>;
 
@@ -263,6 +281,16 @@ async function seedRun(db: D1Database) {
     if (!(err instanceof UpstreamError)) await reportError(err, { where: 'seeds' });
   }
   await checkIn(status, Date.now() - start);
+}
+
+/** Rebuild the stored snapshot when it's due (snapshot.ts). Failures go to Sentry. */
+export async function snapshotRun(db: D1Database, kv: KVNamespace, now = Date.now()) {
+  try {
+    return await refreshSnapshot(db, kv, now);
+  } catch (err) {
+    await reportError(err, { where: 'snapshot' });
+    return 'failed' as const;
+  }
 }
 
 export { app };

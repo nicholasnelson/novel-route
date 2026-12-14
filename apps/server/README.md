@@ -25,7 +25,7 @@ Deployed at `https://api.novelroute.app` only (D1 database `novel-route`, Oceani
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create novel-route`, then copy the printed `database_id` into `wrangler.jsonc`.
-3. `npm run db:migrate:remote`
+3. `npm run db:migrate:remote`, then `npx wrangler kv namespace create novel-route-snapshot` and copy the printed `id` into the `SNAPSHOT` entry of `kv_namespaces` in `wrangler.jsonc` (the prebuilt snapshot, docs/server.md).
 4. `npm run deploy`. With `workers_dev` off, a new account needs either the custom domain (step 8) first, or `"workers_dev": true` for this check: then note the URL (`https://novel-route-api.<your-subdomain>.workers.dev`).
 5. **Check Street Library accepts requests from Cloudflare** (some sites block datacenter IPs):
    `curl "https://novel-route-api.<subdomain>.workers.dev/v1/tiles/r1f9"` should return libraries and, after a few seconds of retries, status `fresh`; `/v1/health` should show a recent `lastUpstreamSuccess`. If tiles stay `pending`, check `npx wrangler tail` for the upstream error.
