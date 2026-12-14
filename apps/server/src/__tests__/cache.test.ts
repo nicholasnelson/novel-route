@@ -242,6 +242,8 @@ describe('getTileData', () => {
     expect((await getTileData(db, HOME, background.defer, timing)).status).toBe('pending');
     await background.settle();
     expect(libraryQueries(upstream)).toBe(0);
+    // No background claim is written once capped: a request for a new tile costs no D1 write.
+    expect((await getTile(db, HOME))?.background_until ?? null).toBeNull();
 
     timing.advance(24 * 60 * 60 * 1000);
     expect((await getTileData(db, HOME, () => {}, timing)).status).toBe('fresh');

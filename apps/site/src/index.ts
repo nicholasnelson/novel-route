@@ -12,12 +12,33 @@ interface Env {
   MAPBOX_TOKEN?: string;
 }
 
+/**
+ * What the pages may load. Scripts come only from this site, Mapbox GL JS (the web map) and
+ * Cloudflare Web Analytics (injected by Cloudflare); there is no inline script, so injected markup
+ * can't run code. Mapbox GL needs blob: workers, data:/blob: images and its tile and style hosts
+ * (docs.mapbox.com, "CSP directives"). Inline styles stay allowed: Mapbox GL sets them.
+ */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' https://api.mapbox.com https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline' https://api.mapbox.com",
+  "img-src 'self' data: blob: https://*.mapbox.com",
+  "font-src 'self'",
+  "connect-src 'self' https://api.novelroute.app https://*.mapbox.com https://cloudflareinsights.com",
+  "worker-src 'self' blob:",
+  'child-src blob:',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  // Nothing on the site is meant to be shown inside another site's frame.
+  "frame-ancestors 'none'",
+].join('; ');
+
 const SECURITY_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  // Nothing on the site is meant to be shown inside another site's frame.
-  'Content-Security-Policy': "frame-ancestors 'none'",
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'X-Frame-Options': 'DENY',
 };
 

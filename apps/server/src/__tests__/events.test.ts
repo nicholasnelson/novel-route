@@ -59,6 +59,14 @@ describe('POST /v1/events', () => {
     expect((await post({ context, events: [] })).status).toBe(400);
     expect((await post({ context, events: Array.from({ length: 51 }, () => event()) })).status).toBe(400);
     expect((await post({ context, events: [event()], padding: 'x'.repeat(20000) })).status).toBe(413);
+    // Turned away by its declared length, before the body is read.
+    const big = await app.request(
+      '/v1/events',
+      { method: 'POST', body: JSON.stringify({ context, events: [event()] }), headers: { 'Content-Length': '1000000' } },
+      { DB: createTestD1() },
+      ctx
+    );
+    expect(big.status).toBe(413);
     expect(points).toHaveLength(0);
   });
 });
