@@ -42,7 +42,20 @@ export async function addReport(db: D1Database, libraryId: string, kind: ReportK
 
 /** Reports a day before an alert goes to Sentry (`REPORT_ALERT_PER_DAY` overrides it). */
 export const DEFAULT_REPORT_ALERT_PER_DAY = 500;
+/**
+ * Reports accepted in a day (UTC); after that POST /v1/reports answers 429 until the next day, and
+ * the app keeps its reports queued to send later. Each report is two D1 writes, so this bounds
+ * what fake reports can cost (free plan: 100k writes a day) whatever the number of senders.
+ * `REPORT_DAILY_CAP` overrides it.
+ */
+export const DEFAULT_REPORT_DAILY_CAP = 2000;
 const DAY_KEY = 'reports_day:';
+
+/** Today's report count (UTC), without changing it. */
+export async function reportsToday(db: D1Database, now: number): Promise<number> {
+  const row = await db.prepare('SELECT value FROM meta WHERE key = ?').bind(DAY_KEY + isoDay(now)).first<{ value: string | number }>();
+  return Number(row?.value ?? 0);
+}
 
 /**
  * Count today's reports (UTC) in `meta`, one row a day kept for a week. Returns the new count, so

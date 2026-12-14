@@ -341,8 +341,11 @@ export async function getTileData(
       status = 'fresh';
     } else {
       status = completeAt === null ? 'pending' : 'stale';
-      // One background loop per tile: other requests meanwhile just serve what's there.
-      if (await claimTileBackground(db, tile, now, BACKGROUND_CLAIM_MS)) defer(fillInBackground(db, tile, timing));
+      // One background loop per tile: other requests meanwhile just serve what's there. Past the
+      // daily cap a fill can't call upstream anyway, so don't write a claim: otherwise requests for
+      // many different tiles would each cost a D1 write (free plan: 100k a day).
+      const capped = (await requestCallsToday(db, now)).count >= REQUEST_DAILY_CALL_CAP;
+      if (!capped && (await claimTileBackground(db, tile, now, BACKGROUND_CLAIM_MS))) defer(fillInBackground(db, tile, timing));
     }
   }
 

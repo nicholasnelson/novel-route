@@ -62,6 +62,14 @@ describe('reports', () => {
     expect((await report(env, { libraryId: 'sl:1', kind: 'seen', date: today() })).status).toBe(429);
   });
 
+  it('stops accepting reports at the daily cap, and the sightings stay as they were', async () => {
+    const env = { ...(await setup()), REPORT_DAILY_CAP: '2' };
+    expect((await report(env, { libraryId: 'sl:1', kind: 'seen', date: today() })).status).toBe(204);
+    expect((await report(env, { libraryId: 'sl:1', kind: 'seen', date: today() })).status).toBe(204);
+    expect((await report(env, { libraryId: 'sl:2', kind: 'missing', date: today() })).status).toBe(429);
+    expect((await sightings(env)).libraries).toEqual([['sl:1', today(), null]]);
+  });
+
   it('counts reports per day and keeps a week of counts', async () => {
     const { DB } = await setup();
     const day = Date.UTC(2026, 10, 10, 3);
