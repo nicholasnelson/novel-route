@@ -39,6 +39,32 @@ export class ApiError extends Error {
 }
 
 /**
+ * A response body that stopped early: empty, or JSON cut off part way. That's the connection
+ * dropping mid-download (e.g. Android cutting off a backgrounded app, NOVEL-ROUTE-MOBILE-8), not
+ * a server bug, so it's treated like any other connection problem.
+ */
+export class CutOffBodyError extends Error {
+  constructor(what: string) {
+    super(`${what} body was cut off`);
+    this.name = 'CutOffBodyError';
+  }
+}
+
+/**
+ * Parse a JSON object body. An empty or cut-off one throws CutOffBodyError; anything else that
+ * won't parse (a complete but malformed body) throws the parse error as before.
+ */
+export async function readJsonObject<T>(res: Response, what: string): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch (err) {
+    if (!text.trimEnd().endsWith('}')) throw new CutOffBodyError(what);
+    throw err;
+  }
+}
+
+/**
  * No connection or no answer in time: normal on a phone, so not reported. Anything else (an
  * error status, a malformed body, a database failure) goes to Sentry once per run (reportOnce).
  */
@@ -46,6 +72,7 @@ export function isConnectionError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   return (
     err.name === 'AbortError' ||
+    err.name === 'CutOffBodyError' ||
     (err instanceof TypeError && /network request failed/i.test(err.message)) ||
     // Expo's fetch rejects every network failure (offline, DNS, reset, cancelled, our own timeout
     // aborting it) as "fetch failed: …"; error statuses come back as responses, not rejections.
@@ -101,7 +128,7 @@ async function fetchTile(tile: string): Promise<TileResponse> {
       signal: controller.signal,
     });
     if (!res.ok) throw new ApiError('Tile request', res.status);
-    return (await res.json()) as TileResponse;
+    return await readJsonObject<TileResponse>(res, 'Tile response');
   } finally {
     clearTimeout(timeout);
   }
@@ -157,9 +184,10 @@ export async function hasSnapshot(db: Db): Promise<boolean> {
  * Download every library the server knows (GET /v1/snapshot), at most once a day and only if it
  * changed (ETag), so the whole map is on the device without waiting for tiles. Tiles are still
  * refreshed as they're viewed; that's what keeps the server (and so the snapshot) up to date.
- * Returns true if new library data was stored. Server mode only.
+ * Returns true if new library data was stored. Server mode only. Aborting `signal` cancels the
+ * download (the app going to the background).
  */
-export async function refreshSnapshot(db: Db, now = Date.now()): Promise<boolean> {
+export async function refreshSnapshot(db: Db, now = Date.now(), signal?: AbortSignal): Promise<boolean> {
   if (!API_URL) return false;
   const [version, checkedAt, retryAt] = await Promise.all([
     getKv(db, KV_KEYS.snapshotVersion),
@@ -171,6 +199,9 @@ export async function refreshSnapshot(db: Db, now = Date.now()): Promise<boolean
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SNAPSHOT_TIMEOUT_MS);
+  const cancel = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener('abort', cancel);
   let res: Response;
   try {
     res = await fetch(`${API_URL}/v1/snapshot`, {
@@ -182,7 +213,7 @@ export async function refreshSnapshot(db: Db, now = Date.now()): Promise<boolean
       return false;
     }
     if (!res.ok) throw new ApiError('Snapshot request', res.status);
-    const body = (await res.json()) as SnapshotResponse;
+    const body = await readJsonObject<SnapshotResponse>(res, 'Snapshot');
     await db.withTransactionAsync(async (tx) => {
       await importSnapshot(tx, body.libraries, Date.parse(body.generatedAt) || now);
       await setKv(tx, KV_KEYS.snapshotVersion, res.headers.get('ETag') ?? `W/"${body.version}"`);
@@ -195,6 +226,7 @@ export async function refreshSnapshot(db: Db, now = Date.now()): Promise<boolean
     throw err;
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
   }
 }
 

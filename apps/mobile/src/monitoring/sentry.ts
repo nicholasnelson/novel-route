@@ -55,4 +55,9 @@ export function syncFingerprint(error: unknown): string {
   return (lines[lines.length - 1] ?? '').replace(/\d+/g, 'N').slice(0, 120);
 }
 
+/** A line in the trail Sentry attaches to the next error, for what the app did (e.g. 'db'). */
+export function addBreadcrumb(category: string, message: string) {
+  Sentry.addBreadcrumb({ category, message, level: 'info' });
+}
+
 export const wrapApp = Sentry.wrap;
