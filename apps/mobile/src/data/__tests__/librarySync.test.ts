@@ -32,7 +32,7 @@ function loadSync(apiUrl: string | undefined): typeof import('../librarySync') {
 function serve(tiles: Record<string, unknown>) {
   const fetchMock = jest.fn(async (url: string) => {
     const tile = url.split('/').pop()!;
-    return tiles[tile] ? { ok: true, json: async () => tiles[tile] } : { ok: false, status: 503 };
+    return tiles[tile] ? { ok: true, text: async () => JSON.stringify(tiles[tile]) } : { ok: false, status: 503 };
   });
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
@@ -134,6 +134,18 @@ describe('refreshTiles (server mode)', () => {
     expect(isConnectionError(new Error('fetch failed: Fetch request has been canceled'))).toBe(true);
     expect(isConnectionError(new Error('Tile request failed: HTTP 500'))).toBe(false);
   });
+
+  it('does not report a cut-off tile body, but reports a malformed one', async () => {
+    const { refreshTiles } = loadSync('https://api.example');
+    const db = await createTestDb();
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, text: async () => '{"tile":"r1f9","libraries":[' })
+      .mockResolvedValueOnce({ ok: true, text: async () => '{"tile": nope}' }) as unknown as typeof fetch;
+    expect(await refreshTiles(db, [ADELAIDE, NORTH], NOW)).toEqual({ updated: false, pending: [], failed: [ADELAIDE, NORTH] });
+    expect(mockReportOnce).toHaveBeenCalledTimes(1);
+    expect(mockReportOnce.mock.calls[0][0]).toBeInstanceOf(SyntaxError);
+  });
 });
 
 describe('refreshSnapshot', () => {
@@ -150,7 +162,7 @@ describe('refreshSnapshot', () => {
       const etag = `W/"${body.version}"`;
       const headers = { get: (name: string) => (name === 'ETag' ? etag : null) };
       if (init?.headers?.['If-None-Match'] === etag) return { ok: false, status: 304, headers };
-      return { ok: true, status: 200, headers, json: async () => body };
+      return { ok: true, status: 200, headers, text: async () => JSON.stringify(body) };
     });
     global.fetch = fetchMock as unknown as typeof fetch;
     return fetchMock;
@@ -215,6 +227,45 @@ describe('refreshSnapshot', () => {
     await expect(refreshSnapshot(db, later)).rejects.toThrow('Network request failed');
     await expect(refreshSnapshot(db, later + 1000)).rejects.toThrow('Network request failed');
     expect(offline).toHaveBeenCalledTimes(2);
+  });
+
+  it('treats a cut-off download as a dropped connection: no hour-long wait (NOVEL-ROUTE-MOBILE-8)', async () => {
+    const { refreshSnapshot, isConnectionError } = loadSync('https://api.example');
+    const db = await createTestDb();
+    const headers = { get: () => null };
+    const cutOff = jest.fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, headers, text: async () => '' })
+      .mockResolvedValueOnce({ ok: true, status: 200, headers, text: async () => '{"version":"1-1-1","libraries":[["sl:1","On' });
+    global.fetch = cutOff as unknown as typeof fetch;
+
+    const empty = await refreshSnapshot(db, NOW).catch((err) => err);
+    expect(empty).toMatchObject({ name: 'CutOffBodyError', message: 'Snapshot body was cut off' });
+    expect(isConnectionError(empty)).toBe(true);
+    // Asks again straight away rather than waiting an hour.
+    await expect(refreshSnapshot(db, NOW + 1000)).rejects.toThrow('Snapshot body was cut off');
+    expect(cutOff).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels the download when asked (the app going to the background)', async () => {
+    const { refreshSnapshot, isConnectionError, SNAPSHOT_RETRY_MS } = loadSync('https://api.example');
+    const db = await createTestDb();
+    const fetchMock = jest.fn(
+      (_url: string, init?: { signal?: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })));
+        })
+    );
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const app = new AbortController();
+    const download = refreshSnapshot(db, NOW, app.signal).catch((err) => err);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    app.abort();
+    expect(isConnectionError(await download)).toBe(true);
+
+    // Not treated as a server error, so the next foreground asks again.
+    serveSnapshot(snapshot('2-1-0', []));
+    expect(await refreshSnapshot(db, NOW + SNAPSHOT_RETRY_MS - 1)).toBe(true);
   });
 
   it('does nothing without a server (development mode)', async () => {

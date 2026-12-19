@@ -248,7 +248,8 @@ export default function MapScreen() {
   /** A server snapshot is on the device: every area has its libraries, loaded tiles or not. */
   const [snapshotReady, setSnapshotReady] = useState(false);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
-  const snapshotInFlightRef = useRef(false);
+  /** The download in flight, if any, so going to the background can cancel it. */
+  const snapshotInFlightRef = useRef<AbortController | null>(null);
   const [dbFailed, setDbFailed] = useState(false);
   const userTileRef = useRef<string | null>(null);
   const regionTileRef = useRef<string | null>(null);
@@ -425,25 +426,37 @@ export default function MapScreen() {
   }, [dbAttempt]);
 
   // The whole map from the server, on first launch and then at most daily (no-op otherwise).
+  // Going to the background cancels the download (Android may cut it off anyway,
+  // NOVEL-ROUTE-MOBILE-8); coming back starts it again.
   useEffect(() => {
     if (!db || !appActive || snapshotInFlightRef.current) return;
-    snapshotInFlightRef.current = true;
+    const controller = new AbortController();
+    snapshotInFlightRef.current = controller;
     setSnapshotLoading(true);
+    const finish = () => {
+      if (snapshotInFlightRef.current !== controller) return; // already finished or cancelled
+      snapshotInFlightRef.current = null;
+      setSnapshotLoading(false);
+    };
     (async () => {
       try {
-        if (await refreshSnapshot(db)) {
+        if (await refreshSnapshot(db, Date.now(), controller.signal)) {
           setLibraries(await getAllLibraries(db));
           setSnapshotReady(true);
         }
       } catch (err: any) {
+        if (controller.signal.aborted) return; // cancelled on purpose
         // Tiles still load as before; the next launch tries again.
         console.warn('Snapshot download failed:', err?.message);
         if (!isConnectionError(err)) reportOnce(err);
       } finally {
-        snapshotInFlightRef.current = false;
-        setSnapshotLoading(false);
+        finish();
       }
     })();
+    return () => {
+      controller.abort();
+      finish();
+    };
   }, [db, appActive]);
 
   const reloadSelected = useStableCallback(() => { if (db) reloadVisitState(db, selectedId); });
@@ -451,20 +464,22 @@ export default function MapScreen() {
   // fetch when libraries were last seen, at most daily.
   useEffect(() => {
     if (!db || !appActive) return;
-    const quietly = (err: any) => {
+    // Logged first, so Sentry's breadcrumbs say which call failed (NOVEL-ROUTE-MOBILE-7 couldn't).
+    const quietly = (what: string) => (err: any) => {
+      console.warn(`${what} failed:`, err?.message);
       // Offline or rate limited: try again later. Anything else, once per run.
       if (!isConnectionError(err) && err?.status !== 429) reportOnce(err);
     };
     // One report at a time, a few random minutes apart, so a walk's reports don't arrive together.
     let timer: ReturnType<typeof setTimeout>;
     const send = () => {
-      sendNextReport(db).catch(quietly);
+      sendNextReport(db).catch(quietly('Sending a visit report'));
       timer = setTimeout(send, REPORT_GAP_MIN_MS + Math.random() * (REPORT_GAP_MAX_MS - REPORT_GAP_MIN_MS));
     };
     send();
     refreshSightings(db)
       .then((stored) => { if (stored) reloadSelected(); })
-      .catch(quietly);
+      .catch(quietly('Fetching sightings'));
     return () => clearTimeout(timer);
   }, [db, appActive, reloadSelected]);
 

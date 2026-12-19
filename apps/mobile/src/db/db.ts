@@ -55,3 +55,56 @@ export function serializeWrites(conn: Connection): Db {
     withTransactionAsync: (task) => inTurn(() => conn.withTransactionAsync(() => task(tx))),
   };
 }
+
+/**
+ * expo-sqlite's "Cannot use shared object that was already released": the native handle behind
+ * this connection is gone, though the database itself is fine (NOVEL-ROUTE-MOBILE-7, seen once
+ * at launch on a phone that started the app's JS twice). The statement never ran.
+ */
+export function isReleasedHandleError(err: unknown): boolean {
+  return err instanceof Error && /already released/i.test(err.message);
+}
+
+/**
+ * Wraps `first` so a call that fails because its native handle was released opens the database
+ * again (`reopen`) and retries once on the new connection. Calls that fail on the same handle
+ * share one reopen. A transaction is retried from the start: the one on the released handle
+ * never committed.
+ */
+export function reopenWhenReleased(first: Db, reopen: () => Promise<Db>): Db {
+  let conn = first;
+  let reopening: Promise<Db> | null = null;
+
+  const replace = (stale: Db): Promise<Db> => {
+    if (conn !== stale) return Promise.resolve(conn); // another call already reopened it
+    if (!reopening) {
+      reopening = reopen()
+        .then((fresh) => {
+          conn = fresh;
+          return fresh;
+        })
+        .finally(() => {
+          reopening = null;
+        });
+    }
+    return reopening;
+  };
+
+  const run = async <T>(work: (db: Db) => Promise<T>): Promise<T> => {
+    const db = reopening ? await reopening : conn;
+    try {
+      return await work(db);
+    } catch (err) {
+      if (!isReleasedHandleError(err)) throw err;
+      return work(await replace(db));
+    }
+  };
+
+  return {
+    execAsync: (sql) => run((db) => db.execAsync(sql)),
+    runAsync: (sql, params) => run((db) => db.runAsync(sql, params)),
+    getAllAsync: <T>(sql: string, params: BindValue[]) => run((db) => db.getAllAsync<T>(sql, params)),
+    getFirstAsync: <T>(sql: string, params: BindValue[]) => run((db) => db.getFirstAsync<T>(sql, params)),
+    withTransactionAsync: (task) => run((db) => db.withTransactionAsync(task)),
+  };
+}
