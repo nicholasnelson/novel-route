@@ -24,6 +24,7 @@ the track the feedback came through: Internal Test, Closed Test, Open Test or Pr
 | 2026-11-12 | Production access refused: Google says the app needs more testing. Closed test continues. Follow-up email to testers: stay in the group, use the app when out near libraries, log visits, and send feedback (with example questions to answer). |
 | 2026-11-25 | 1.5.0 (build 25): plainer visit wording, "You were the last to see it", usage statistics (Data safety form updated); released to internal testers and sent for review. |
 | 2026-12-12 | 1.7.0 (build 28): tap a circle in My visits to show it on the map; first release through the new pipeline (cloud build to internal testing, then promoted to closed testing and sent for review). |
+| 2026-12-21 | 1.7.1 (build 29): fixes for two sync errors Sentry caught on tester phones (a database read failing at launch, and the whole-map download being cut off); released to internal testers on 20 Dec, then promoted to closed testing and sent for review. |
 
 ## Feedback and changes
 
