@@ -255,6 +255,15 @@ Mockup: `docs/ux/report-library-mockup.html`. Street Library Australia's find pa
 
 - Route planning on the device along streets (offline OpenStreetMap routing): weeks of work and large downloads for a nicer line; the Mapbox route covers it online.
 
+### 16. Rating, sharing and more hints (2026-12-23)
+
+Mockup `docs/ux/rate-share-hints-mockup.html`. From the Testers Community report (23 Dec): testers had to be told where Nearby libraries (and its search) was, and it suggested a rate prompt and a way to share the app.
+
+- **Review**: Google Play's in-app review sheet (`expo-store-review`), asked for **once ever**, when a visit (marked now or a past visit) brings the visit log to 3 (`REVIEW_AFTER_VISITS`, `store/review.ts`, `kv` `review_requested`). It waits until the undo toast has gone (and checks again, so an undone visit doesn't count) and until a walk is over, so it never covers the walk's directions. Google decides whether the sheet shows and never says what was rated. Not in development builds or on Play's pre-launch devices.
+- **Share Novel Route**: a menu pill under Add a missing library; opens the share sheet with a line and https://novelroute.app (the website for now). The drawer's share button still shares a library.
+- **Menu hint** (`menu`): now titled "More in the ••• menu", names Nearby libraries and its search, and the ••• button has a green ring while it shows. Same timing as before (after the tap hint).
+- **Walk hint** (`walk`): "Plan a walk" with **Not now** / **Plan a walk**, once two different libraries have been visited and the menu hint has gone, never in the same run as the sharing card. Opening the planner any other way marks it seen.
+
 ## Decisions (2026-10-07)
 
 1. Amber for "not visited": yes.

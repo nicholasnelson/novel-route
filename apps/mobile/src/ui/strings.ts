@@ -13,7 +13,19 @@ export const S = {
     addMissing: 'Add a missing library',
     help: 'Help and map key',
     centreOnMe: 'Centre on me',
-    hint: 'Tap the ••• button for libraries nearby, to plan a walk, and to see your visits.',
+    shareApp: 'Share Novel Route',
+    hintTitle: 'More in the ••• menu',
+    hint: 'Tap ••• at the top right for Nearby libraries, where you can also search for a suburb or street. Plan a walk and My visits are there too.',
+  },
+  shareApp: {
+    /** The message the system share sheet sends. A link to the website for now (it links to Google Play). */
+    message: 'Find street libraries near you with Novel Route: https://novelroute.app',
+  },
+  walkHint: {
+    title: 'Plan a walk',
+    body: 'Pick a few libraries and Novel Route finds a short loop between them, then guides you from one to the next.',
+    notNow: 'Not now',
+    open: 'Plan a walk',
   },
   sharing: {
     hintTitle: 'Help others find libraries',
