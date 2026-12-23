@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, Linking, Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { randomUUID } from 'expo-crypto';
@@ -81,6 +81,8 @@ import { getSeenHints, HintKey, markHintSeen } from '../store/hints';
 import { cancelMissingReports, cancelReport, cancelSeenReports, describeSighting, getSighting, hasReports, isSharing, queueReport, setSharing as saveSharing, Sighting } from '../store/reports';
 import { refreshSightings, sendNextReport } from '../data/reports';
 import { flushEvents, setAnalyticsLocation, startAnalytics, track, trackOpen } from '../data/analytics';
+import { requestReviewIfDue } from '../data/review';
+import { isReviewDue } from '../store/review';
 import { isAnalyticsOn, setAnalyticsOn } from '../store/analytics';
 import { bearingDegrees, formatDistance, normalizeDegrees } from '../geo/bearing';
 import {
@@ -178,6 +180,8 @@ export default function MapScreen() {
   const [summaries, setSummaries] = useState<Map<string, VisitSummary>>(new Map());
   const [now, setNow] = useState(() => Date.now());
   const [seenHints, setSeenHints] = useState<Set<HintKey> | null>(null);
+  /** Set by the visit that reaches REVIEW_AFTER_VISITS; Play's review sheet is asked for once the undo toast has gone. */
+  const [reviewDue, setReviewDue] = useState(false);
 
   const [permission, setPermission] = useState<{ status: PermissionState; canAskAgain: boolean } | null>(null);
   const [position, setPosition] = useState<PositionFix | null>(null);
@@ -610,6 +614,20 @@ export default function MapScreen() {
 
   useEffect(() => { syncTilesRef.current = syncTiles; }, [syncTiles]);
 
+  // Google Play's review sheet, once ever, after the third visit (docs/ux.md "Rating, sharing and
+  // more hints"): only once the undo toast has gone (an undone visit doesn't count, as it's checked
+  // again) and not while walking, so it never covers the walk's directions.
+  const walkingNow = !!walk?.walking;
+  const askingReviewRef = useRef(false);
+  useEffect(() => {
+    if (!db || !reviewDue || toast || walkingNow || askingReviewRef.current) return;
+    askingReviewRef.current = true;
+    requestReviewIfDue(db).finally(() => {
+      askingReviewRef.current = false;
+      setReviewDue(false);
+    });
+  }, [db, reviewDue, toast, walkingNow]);
+
   // Ignores a second tap while a visit is still being logged.
   const recordingVisitRef = useRef(false);
   const recordVisit = async (libraryId: string, source: VisitSource, visitedAt?: number) => {
@@ -635,6 +653,7 @@ export default function MapScreen() {
       cancelMissingReports(db, libraryId).catch(() => {});
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setToast(visit);
+      if (await isReviewDue(db)) setReviewDue(true);
       await reloadVisitState(db, selectedId);
       // A stop on the walk, however it was marked visited.
       const current = walkRef.current;
@@ -814,6 +833,8 @@ export default function MapScreen() {
 
   /** Opens the planner. Picking on the map starts with the library drawer closed. */
   const openPlanner = (start: StartChoice, draft: WalkDraft) => {
+    // Found it: the "Plan a walk" hint isn't needed.
+    if (seenHints && !seenHints.has('walk')) seeHint('walk');
     setSelectedId(null);
     setList({ start, draft, onMap: false });
   };
@@ -1141,9 +1162,12 @@ export default function MapScreen() {
   const showSharingHint = !!seenHints && !seenHints.has('sharing') && !toast && sharingCardReady;
   const showNearby = nearby !== null && !(nearby.kind === 'suggestion' && suggestionDismissed);
   const showAnalyticsHint = !!seenHints && !seenHints.has('analytics') && !toast && analyticsCardReady && !sharingCardThisRun;
+  // Once two different libraries have been visited and the menu hint is out of the way.
+  const showWalkHint = !!seenHints?.has('menu') && !seenHints.has('walk') && summaries.size >= 2 && !toast && !sharingCardThisRun;
 
   let bottomCard: React.ReactNode = null;
   let tapHintVisible = false;
+  let menuHintVisible = false;
   if (!seenHints) {
     bottomCard = null;
   } else if (picking && list?.draft && plannerStart) {
@@ -1321,7 +1345,19 @@ export default function MapScreen() {
       />
     );
   } else if (showMenuHint) {
-    bottomCard = <HintCard body={S.menu.hint} onDismiss={() => seeHint('menu')} />;
+    menuHintVisible = true;
+    bottomCard = <HintCard title={S.menu.hintTitle} body={S.menu.hint} onDismiss={() => seeHint('menu')} />;
+  } else if (showWalkHint) {
+    bottomCard = (
+      <HintCard
+        title={S.walkHint.title}
+        body={S.walkHint.body}
+        actions={[
+          { label: S.walkHint.notNow, onPress: () => seeHint('walk') },
+          { label: S.walkHint.open, primary: true, onPress: () => openPlanner(defaultStart(), newDraft()) },
+        ]}
+      />
+    );
   } else if (showNearby && nearby) {
     bottomCard = (
       <NearbyCard
@@ -1437,6 +1473,7 @@ export default function MapScreen() {
         <View style={[styles.controls, { top: topOffset + 40, right: insets.right + 12 }]}>
           <MapMenu
             open={menuOpen}
+            highlight={menuHintVisible}
             onToggle={() => {
               setMenuOpen((open) => !open);
               if (seenHints && !seenHints.has('menu')) seeHint('menu');
@@ -1445,6 +1482,11 @@ export default function MapScreen() {
             onPlanWalk={() => { setMenuOpen(false); openPlanner(defaultStart(), newDraft()); }}
             onMyVisits={() => { setMenuOpen(false); openVisits(); }}
             onAddMissing={() => { setMenuOpen(false); openAddMissing(); }}
+            onShareApp={() => {
+              setMenuOpen(false);
+              track('share_app');
+              Share.share({ message: S.shareApp.message }).catch(() => {});
+            }}
             onHelp={() => { setMenuOpen(false); setMapKeyOpen(true); }}
           />
         </View>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rating, sharing and more hints mockup</title>
+<style>
+  /* Colours from apps/mobile/src/ui/theme.ts; layout as docs/ux/search-mockup.html */
+  :root {
+    --paper: #fbf8f1; --card: #fffdf8; --ink: #1d2721; --soft: #5b665f; --line: #e7e0d0;
+    --green: #1f8f3a; --hint: #24432f; --amber: #e9a23b; --shadow: 0 8px 18px rgba(20, 32, 26, 0.18);
+    --serif: "Noto Serif", Georgia, serif;
+    --sans: Roboto, system-ui, "Segoe UI", sans-serif;
+  }
+  body { margin: 0; background: #e8e3d8; font-family: var(--sans); color: var(--ink); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 16px 4px; }
+  h1 { font-family: var(--serif); margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0 0 6px; color: var(--soft); max-width: 62em; line-height: 1.5; }
+  .screens { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
+  .screen { width: 300px; }
+  .screen h3 { font-size: 15px; margin: 0 0 4px; }
+  .screen .note { font-size: 13px; color: var(--soft); margin: 0 0 10px; min-height: 7.2em; line-height: 1.4; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-right: 4px; background: #d6ecd9; color: #17652b; }
+
+  .phone { width: 300px; height: 667px; border-radius: 34px; background: #111; padding: 8px; box-shadow: 0 18px 44px rgba(0,0,0,.25); box-sizing: border-box; }
+  .vp { position: relative; width: 100%; height: 100%; border-radius: 27px; overflow: hidden; background: #f4f1e9; font-size: 13px;
+        background-image: linear-gradient(90deg, rgba(0,0,0,.04) 1px, transparent 1px), linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size: 34px 34px; }
+  .dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .dot.a { background: var(--amber); } .dot.g { background: var(--green); }
+  .scrim { position: absolute; inset: 0; background: rgba(20,30,25,.28); }
+  .menu { position: absolute; right: 10px; top: 46px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .fab { width: 40px; height: 40px; border-radius: 50%; background: var(--card); box-shadow: 0 3px 8px rgba(20,32,26,.2); display: grid; place-items: center; font-size: 18px; font-weight: 700; box-sizing: border-box; }
+  .fab.ring { border: 3px solid var(--green); }
+  .pill { background: var(--card); border-radius: 999px; box-shadow: 0 3px 8px rgba(20,32,26,.2); padding: 9px 13px 9px 14px; font-weight: 600; font-size: 13px; display: flex; gap: 9px; align-items: center; }
+  .pill.new { outline: 2px dashed #e0782f; outline-offset: 3px; }
+  .pill i { font-style: normal; width: 16px; text-align: center; }
+  .hint { position: absolute; left: 10px; right: 10px; bottom: 14px; background: var(--hint); color: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .hint b.t { display: block; font-size: 14px; margin-bottom: 4px; }
+  .hint p { margin: 0; line-height: 1.4; font-size: 12.5px; color: rgba(255,255,255,.92); }
+  .hint .x { position: absolute; right: 12px; top: 10px; color: rgba(255,255,255,.75); }
+  .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .btns span { padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; border: 1px solid rgba(255,255,255,.4); }
+  .btns span.p { background: #fff; color: var(--hint); border-color: #fff; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 18px 18px 26px; box-shadow: 0 -6px 20px rgba(0,0,0,.18); }
+  .sheet h5 { margin: 0 0 4px; font-size: 15px; }
+  .sheet small { color: var(--soft); }
+  .stars { font-size: 26px; letter-spacing: 6px; color: #c9c9c9; margin: 14px 0 6px; text-align: center; }
+  .toast { position: absolute; left: 10px; right: 10px; bottom: 14px; background: #1d2721; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; font-size: 12.5px; }
+  .toast b { color: #8fd6a0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rating, sharing and more hints</h1>
+  <p>From the Testers Community report (23 Dec 2026) and Nic's go-ahead: Google Play's review sheet after the third visit, a menu item to share the app, and first-run hints that make the ••• menu (and search, inside Nearby libraries) easier to find, then point out walks. Hints stay one at a time in the bottom slot and never come back once dismissed.</p>
+</header>
+<div class="screens">
+
+  <div class="screen">
+    <h3><span class="tag">Changed</span>Menu hint</h3>
+    <p class="note">After the "Tap a library" hint, as before, but it now has a title, names Nearby libraries and search, and the ••• button gets a green ring while it shows. Opening the menu or ✕ dismisses it.</p>
+    <div class="phone"><div class="vp">
+      <span class="dot a" style="left:80px;top:220px"></span><span class="dot a" style="left:150px;top:300px"></span><span class="dot g" style="left:200px;top:250px"></span>
+      <div class="menu"><div class="fab ring">•••</div></div>
+      <div class="hint"><span class="x">✕</span>
+        <b class="t">More in the ••• menu</b>
+        <p>Tap ••• at the top right for Nearby libraries, where you can also search for a suburb or street. Plan a walk and My visits are there too.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3><span class="tag">New</span>Share Novel Route</h3>
+    <p class="note">A pill under Add a missing library. Opens Android's share sheet with "Find street libraries near you with Novel Route: https://novelroute.app" (the website for now; it links to Google Play). The share button in a library's drawer still shares that library.</p>
+    <div class="phone"><div class="vp">
+      <div class="scrim"></div>
+      <div class="menu">
+        <div class="fab">✕</div>
+        <div class="pill">Nearby libraries <i>☰</i></div>
+        <div class="pill">Plan a walk <i>⑂</i></div>
+        <div class="pill">My visits <i>▤</i></div>
+        <div class="pill">Add a missing library <i>◉</i></div>
+        <div class="pill new">Share Novel Route <i>⤴</i></div>
+        <div class="fab">?</div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3><span class="tag">New</span>Walk hint</h3>
+    <p class="note">Once two different libraries have been visited and the menu hint has gone. "Plan a walk" opens the planner; "Not now" dismisses it for good. Anyone who has already opened the planner never sees it.</p>
+    <div class="phone"><div class="vp">
+      <span class="dot g" style="left:80px;top:220px"></span><span class="dot g" style="left:150px;top:300px"></span><span class="dot a" style="left:210px;top:260px"></span>
+      <div class="menu"><div class="fab">•••</div></div>
+      <div class="hint">
+        <b class="t">Plan a walk</b>
+        <p>Pick a few libraries and Novel Route finds a short loop between them, then guides you from one to the next.</p>
+        <div class="btns"><span>Not now</span><span class="p">Plan a walk</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="screen">
+    <h3><span class="tag">New</span>Review after the third visit</h3>
+    <p class="note">Google Play's own sheet (drawn by Play, not us), asked for once ever, when a visit brings the visit log to 3 (past visits count). It waits until the undo toast has gone, and until a walk is over. Google decides whether it shows; the app never learns the rating.</p>
+    <div class="phone"><div class="vp">
+      <span class="dot g" style="left:80px;top:220px"></span><span class="dot g" style="left:150px;top:300px"></span><span class="dot g" style="left:210px;top:260px"></span>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <h5>Rate this app</h5>
+        <small>Novel Route · Tell others what you think</small>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+</body>
+</html>

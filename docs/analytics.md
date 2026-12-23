@@ -44,11 +44,13 @@ first-today/week/month flags; the first event of the day adds the return stats (
 | `visit_deleted`, `visit_undone`, `history_cleared` | |
 | `not_there` | |
 | `directions`, `street_library_page`, `share` | |
+| `share_app` | (Share Novel Route in the menu, 1.8.0) |
+| `review_requested` | (Google Play's review sheet asked for, once ever, 1.8.0; whether it showed isn't known) |
 | `walk_planned` | `stops` bucket, `finish`: `start` / `last`, `from`: `list` / `map` |
 | `walk_started`, `walk_finished`, `walk_abandoned` | `stops` bucket |
 | `route_fallback` | (Mapbox route failed, straight lines used) |
 | `nearby_card_tapped`, `suggestion_dismissed` | |
-| `hint_dismissed` | `hint` (a `HintKey`) |
+| `hint_dismissed` | `hint` (a `HintKey`; `walk` from 1.8.0) |
 | `sharing_switched` | `on` / `off` |
 | `feedback_opened` | |
 
