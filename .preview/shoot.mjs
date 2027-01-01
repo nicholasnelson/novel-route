@@ -17,11 +17,11 @@ const SIZES = { phone: { width: 390, height: 844, dpr: 2 }, small: { width: 340,
 async function run(label, ref, port, pages) {
   if (ref) execSync(`git checkout -q ${ref} -- apps/site packages/shared && git clean -fdq apps/site/public`, { stdio: 'inherit' });
   writeFileSync('apps/site/.dev.vars', `MAPBOX_TOKEN=${token}\n`);
-  const server = spawn('npx', ['wrangler', 'dev', '--port', String(port)], { cwd: 'apps/site', detached: true, stdio: 'ignore' });
-  const base = `http://localhost:${port}`;
+  const server = spawn('npx', ['wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port)], { cwd: 'apps/site', detached: true, stdio: 'inherit' });
+  const base = `http://127.0.0.1:${port}`;
   for (let i = 0; ; i++) {
-    try { if ((await fetch(base + '/')).ok) break; } catch {}
-    if (i > 60) throw new Error('no server');
+    try { if ((await fetch(base + '/')).ok) break; } catch (e) { if (i % 10 === 9) console.log(String(e), String(e.cause)); }
+    if (i > 40) throw new Error('no server');
     await new Promise((r) => setTimeout(r, 1000));
   }
   for (const path of ['/app', '/app/', '/app.html', '/testing', '/map', '/privacy', '/nope']) {
