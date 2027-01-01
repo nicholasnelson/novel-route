@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Moves a build that is already on one Google Play track to another track,
-// for example from internal testing to closed testing (the "alpha" track).
+// for example from internal testing to open testing (the "beta" track).
+// Tracks: internal, alpha (closed testing, no longer used), beta (open testing).
 //
 // It uses the Play Developer API with a service account key. No packages
 // needed: Node's own crypto signs the token.
@@ -9,7 +10,7 @@
 // Expo "file" environment variable gives a path) or the JSON itself.
 //
 // Usage:
-//   node scripts/play-promote.mjs [--version-code 26] [--from internal] [--to alpha] [--dry-run] [--no-notes] [--language en-AU]
+//   node scripts/play-promote.mjs [--version-code 26] [--from internal] [--to beta] [--dry-run] [--no-notes] [--language en-AU]
 //
 // Release notes come from release-notes/<version>.txt (the version is read
 // from the release's name, such as "29 (1.7.1)") and are sent in the store
@@ -31,7 +32,7 @@ const NOTES_DIR = fileURLToPath(new URL('../release-notes/', import.meta.url));
 const MAX_NOTES = 500;
 
 function parseArgs(argv) {
-  const args = { from: 'internal', to: 'alpha', dryRun: false, versionCode: undefined, notes: true, language: undefined };
+  const args = { from: 'internal', to: 'beta', dryRun: false, versionCode: undefined, notes: true, language: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') args.dryRun = true;
@@ -180,7 +181,7 @@ async function main() {
     }
 
     await play(token, 'POST', `/edits/${edit.id}:commit`);
-    console.log(`Done: version code ${versionCode} is now on ${args.to}. Google reviews closed-track changes before testers get them.`);
+    console.log(`Done: version code ${versionCode} is now on ${args.to}. Google reviews testing-track changes before testers get them.`);
   } catch (err) {
     await play(token, 'DELETE', `/edits/${edit.id}`).catch(() => {});
     throw err;
