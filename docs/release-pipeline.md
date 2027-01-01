@@ -108,7 +108,17 @@ which contains `-dontoptimize`. From 15 February 2027 Google Play wants at
 least 25% each for shrinking, obfuscation and optimisation from apps with more
 than 10 MB of DEX
 ([product requirements](https://support.google.com/googleplay/android-developer/answer/18852573)).
-Play Console > App bundle explorer shows both figures for each build.
+Play Console > App bundle explorer shows the figures for each build.
+
+Measured on the same code, 2027-01-02:
+
+| | DEX | Optimised | Shrunk | Obfuscated |
+| --- | --- | --- | --- | --- |
+| Without the plugin (1.8.1 and before) | 12.3 MB | 0% | 79% | 79% |
+| With it | 8.8 MB | 64% | 64% | 64% |
+
+The last two percentages fall because the code that's left is smaller, while
+the code the libraries' keep rules protect stays the same size.
 
 - The plugin edits `android/app/build.gradle` during prebuild. It stops the
   build if Expo's template no longer names a rules file it knows, and its test
