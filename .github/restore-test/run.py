@@ -5,7 +5,8 @@ def log(*a): print(*a,flush=True)
 def check(name,ok,detail=''):
     checks.append((name,bool(ok),str(detail))); log(('PASS ' if ok else 'FAIL ')+name,detail)
 
-LIBS=[[f'sl:{i}',f'Test library {i}',-34.92+i*0.002,138.60+i*0.002,None,None,0] for i in range(1,60)]
+# As many libraries as the live server has (6,291), with text of its average lengths.
+LIBS=[[f'sl:{i}',f'Test street library {i:04d}',-37.9+(i%80)*0.05,138.6+(i//80)*0.05,'x'*137,f'https://streetlibrary.org.au/listing/test-library-number-{i:05d}/',0] for i in range(1,6292)]
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def send(self,code,body):
@@ -60,7 +61,7 @@ def reports(since=0): return [p for p in posts if p['path']=='/v1/reports' and p
 def events(since=0): return [p for p in posts if p['path']=='/v1/events' and p['t']>=since]
 def restore_script():
     root(False)
-    r=subprocess.run(['bash','scripts/restore-test.sh'],capture_output=True,text=True,timeout=400); log(r.stdout,r.stderr)
+    r=subprocess.run(['bash','scripts/restore-test.sh'],capture_output=True,text=True,timeout=400); log('\n'.join(l for l in r.stdout.split('\n') if 'progress' not in l),r.stderr)
     root(); return r
 def db_ready():
     try: con,_=pull('poll'); n=con.execute('SELECT count(*) FROM libraries').fetchone()[0]; return n>0
@@ -72,7 +73,7 @@ def main():
     log('Android',sh('getprop ro.build.version.release'),'API',sh('getprop ro.build.version.sdk'))
 
     log('== 1. Before 1.8.1: the same app without the rules, with 30 MB of map cache')
-    adb('install','apks/without-rules.apk'); start(); check('app opens and stores the library list (old rules)',wait(db_ready)); stop(); filler()
+    adb('install','apks/without-rules.apk'); start(); check('app opens and stores the library list (old rules)',wait(db_ready)); home(); filler()  # not force-stopped: Android never backs up a stopped app
     sh('bmgr enable true'); log(sh('bmgr transport com.android.localtransport/.LocalTransport'))
     r=sh(f'bmgr backupnow {PKG}'); log(r); check('without the rules Android refuses the whole backup',f'Package {PKG} with result: Size quota exceeded' in r)
     log(sh('bmgr list transports')); adb('uninstall',PKG)
