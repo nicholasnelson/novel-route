@@ -1,0 +1,27 @@
+# Temporary: pictures of the site before and after the redesign. Lives on a throwaway branch only.
+name: Preview shots
+on:
+  push:
+    branches: [site-minimal-preview]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get install -y -q fonts-noto-core fonts-roboto fonts-urw-base35 fonts-open-sans > /dev/null
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright-core@1.63.0
+      - run: node .preview/shoot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: /tmp/shots

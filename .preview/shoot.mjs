@@ -1,0 +1,86 @@
+// Serves main's site and this branch's with `wrangler dev`, and pictures both as if at
+// https://novelroute.app (so the live page's public map token works). No usage statistics are sent.
+import { createRequire } from 'node:module';
+import { execSync, spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire('/tmp/pw/');
+const { chromium } = require('playwright-core');
+const OUT = '/tmp/shots';
+mkdirSync(OUT, { recursive: true });
+const live = await (await fetch('https://novelroute.app/map')).text();
+const token = live.match(/name="mapbox-token" content="([^"]*)"/)?.[1] ?? '';
+console.log('token found:', token.length > 0);
+const log = [];
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+const SIZES = { phone: { width: 390, height: 844, dpr: 2 }, small: { width: 340, height: 640, dpr: 2 }, tablet: { width: 820, height: 1180, dpr: 1 }, desktop: { width: 1440, height: 900, dpr: 1 } };
+
+async function run(label, ref, port, pages) {
+  if (ref) execSync(`git checkout -q ${ref} -- apps/site packages/shared && git clean -fdq apps/site/public`, { stdio: 'inherit' });
+  writeFileSync('apps/site/.dev.vars', `MAPBOX_TOKEN=${token}\n`);
+  const server = spawn('npx', ['wrangler', 'dev', '--port', String(port)], { cwd: 'apps/site', detached: true, stdio: 'ignore' });
+  const base = `http://localhost:${port}`;
+  for (let i = 0; ; i++) {
+    try { if ((await fetch(base + '/')).ok) break; } catch {}
+    if (i > 60) throw new Error('no server');
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  for (const path of ['/app', '/app/', '/app.html', '/testing', '/map', '/privacy', '/nope']) {
+    const r = await fetch(base + path, { redirect: 'manual' });
+    log.push(`${label} ${path} ${r.status} ${r.headers.get('location') ?? ''}`);
+  }
+  for (const [name, path, sizes, schemes, opts = {}] of pages) for (const size of sizes) for (const scheme of schemes) {
+    const { width, height, dpr } = SIZES[size];
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, colorScheme: scheme, reducedMotion: opts.motion ? 'no-preference' : 'reduce', isMobile: size !== 'desktop', hasTouch: size !== 'desktop' });
+    await ctx.route(/novelroute\.app\/v1\/events|cloudflareinsights/, (r) => r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }));
+    await ctx.route('https://novelroute.app/**', async (route) => {
+      const u = new URL(route.request().url());
+      const r = await fetch(base + u.pathname + u.search, { redirect: 'manual' });
+      const headers = Object.fromEntries(r.headers); delete headers['content-encoding']; delete headers['content-length'];
+      await route.fulfill({ status: r.status, headers, body: Buffer.from(await r.arrayBuffer()) });
+    });
+    await ctx.route('https://play.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'play' }));
+    const page = await ctx.newPage();
+    const tag = `${label}-${name}-${size}-${scheme}`;
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.push(`${tag} console ${m.type()}: ${m.text().slice(0, 300)}`); });
+    page.on('pageerror', (e) => log.push(`${tag} pageerror: ${e.message}`));
+    page.on('request', (r) => { if (/v1\/events/.test(r.url())) log.push(`${tag} stats: ${r.postData()}`); });
+    await page.goto('https://novelroute.app' + path, { waitUntil: 'load' });
+    // The fonts a phone (Android) and a computer (Windows) would use, or their nearest free match.
+    const fonts = size === 'desktop' ? '--serif:"P052"!important;--sans:"Open Sans"!important' : '--serif:"Noto Serif"!important;--sans:Roboto!important';
+    await page.addStyleTag({ content: `:root{${fonts}}` });
+    if (opts.map) await page.waitForTimeout(15000); else await page.waitForTimeout(opts.motion ? 1500 : 500);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 0) log.push(`${tag} OVERFLOWS by ${over}px`);
+    await page.screenshot({ path: `${OUT}/${tag}.png`, fullPage: !!opts.full });
+    if (opts.motion) { for (let i = 0; i < 4; i++) { await page.waitForTimeout(350); await page.screenshot({ path: `${OUT}/${tag}-m${i}.png` }); } await page.waitForTimeout(8000); await page.screenshot({ path: `${OUT}/${tag}-end.png` }); }
+    if (opts.click) {
+      await page.click('a[href*="play.google.com"]');
+      await page.waitForTimeout(1500);
+      log.push(`${tag} after tap: ${page.url()}`);
+    }
+    await ctx.close();
+  }
+  process.kill(-server.pid);
+}
+const all = ['light', 'dark'];
+const V = '/map#view=14/-34.884/138.597';
+await run('after', null, 8801, [
+  ['home', '/', ['phone', 'desktop'], all, { full: true }],
+  ['home', '/', ['small', 'tablet'], ['light'], { full: true }],
+  ['homemotion', '/', ['desktop', 'small'], ['light'], { motion: true, click: true }],
+  ['map', V, ['phone', 'desktop'], all, { map: true }],
+  ['mapsmall', V, ['small'], ['light'], { map: true, click: true }],
+  ['privacy', '/privacy', ['phone', 'desktop'], all],
+  ['privacyfull', '/privacy', ['phone', 'desktop'], ['light'], { full: true }],
+  ['404', '/nope', ['phone', 'desktop'], ['light']],
+]);
+await run('before', 'origin/main', 8802, [
+  ['home', '/', ['phone', 'desktop'], all, { full: true }],
+  ['app', '/app', ['phone', 'desktop'], ['light'], { full: true }],
+  ['map', V, ['phone', 'desktop'], ['light'], { map: true }],
+  ['privacy', '/privacy', ['phone', 'desktop'], ['light']],
+]);
+await browser.close();
+writeFileSync(`${OUT}/log.txt`, log.join('\n'));
+console.log(log.join('\n'));
+process.exit(0);
