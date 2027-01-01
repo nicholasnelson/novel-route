@@ -1,0 +1,69 @@
+# Throwaway branch, not for merging: builds the release app with and without the R8 change,
+# compares them, and drives both on an emulator against a stand-in server.
+name: R8 measure
+on:
+  push:
+    branches: [claude/r8-measure]
+permissions:
+  contents: read
+concurrency:
+  group: r8-measure
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
+    env:
+      CI: '1'
+      NODE_ENV: production
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_API_URL: http://10.0.2.2:8787
+      EXPO_PUBLIC_MAPBOX_TOKEN: pk.not-a-real-token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - run: NODE_ENV=development npm ci
+      - run: node r8-measure/patch.mjs ${{ matrix.variant }}
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - run: grep -n "proguardFiles\|minifyEnabled" android/app/build.gradle; cat android/gradle.properties | grep -v '^#' | grep .
+        working-directory: apps/mobile
+      - name: Build release
+        run: |
+          ./gradlew :app:bundleRelease :app:assembleRelease -PreactNativeArchitectures=x86_64 -x :app:lintVitalRelease --console=plain > ../build.log 2>&1 || { grep -v "^> Task\|^w: " ../build.log | tail -120; exit 1; }
+        working-directory: apps/mobile/android
+      - name: Measure
+        run: python3 r8-measure/measure.py apps/mobile/android/app/build
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$SDK/sdkmanager" --install emulator platform-tools "system-images;android-35;google_apis;x86_64" < /dev/null | tail -3
+          echo no | "$SDK/avdmanager" create avd -n t -k "system-images;android-35;google_apis;x86_64" -d pixel_6 > /dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -camera-back emulated > emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+      - name: Drive the app
+        run: |
+          nohup node r8-measure/server.mjs > server.log 2>&1 &
+          PATH="$ANDROID_HOME/platform-tools:$PATH" node r8-measure/drive.mjs apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: What the stand-in server received
+        if: always()
+        run: cut -c1-6000 server.log | tail -60
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: shots-${{ matrix.variant }}
+          path: |
+            shots
+            server.log
+          retention-days: 3
