@@ -229,6 +229,11 @@
     display: block;
   }
 
+  .map-header .button {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+  }
+
   .map-panel.folded .panel-body {
     display: none;
   }
