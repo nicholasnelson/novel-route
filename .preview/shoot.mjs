@@ -55,6 +55,8 @@ async function run(label, ref, port, pages) {
     await page.screenshot({ path: `${OUT}/${tag}.png`, fullPage: !!opts.full });
     if (opts.motion) { for (let i = 0; i < 4; i++) { await page.waitForTimeout(350); await page.screenshot({ path: `${OUT}/${tag}-m${i}.png` }); } await page.waitForTimeout(8000); await page.screenshot({ path: `${OUT}/${tag}-end.png` }); }
     if (opts.click) {
+      await page.click('a[href*="play.google.com"]', { modifiers: ['Control'] });
+      await page.waitForTimeout(2500);
       await page.click('a[href*="play.google.com"]');
       await page.waitForTimeout(1500);
       log.push(`${tag} after tap: ${page.url()}`);
@@ -72,14 +74,7 @@ await run('after', null, 8801, [
   ['map', V, ['phone', 'desktop'], all, { map: true }],
   ['mapsmall', V, ['small'], ['light'], { map: true, click: true }],
   ['privacy', '/privacy', ['phone', 'desktop'], all],
-  ['privacyfull', '/privacy', ['phone', 'desktop'], ['light'], { full: true }],
   ['404', '/nope', ['phone', 'desktop'], ['light']],
-]);
-await run('before', 'origin/main', 8802, [
-  ['home', '/', ['phone', 'desktop'], all, { full: true }],
-  ['app', '/app', ['phone', 'desktop'], ['light'], { full: true }],
-  ['map', V, ['phone', 'desktop'], ['light'], { map: true }],
-  ['privacy', '/privacy', ['phone', 'desktop'], ['light']],
 ]);
 await browser.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));
