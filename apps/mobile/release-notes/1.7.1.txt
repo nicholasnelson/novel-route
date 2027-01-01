@@ -1,0 +1,6 @@
+Welcome to the first public release of Novel Route!
+
+New in this version:
+• Tap "Fully explored" or "Furthest out" in My visits to see that circle on the map
+• The library map downloads more reliably, even if you switch apps partway through
+• Fixed an error that could happen when the app starts

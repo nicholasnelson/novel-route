@@ -9,7 +9,12 @@
 // Expo "file" environment variable gives a path) or the JSON itself.
 //
 // Usage:
-//   node scripts/play-promote.mjs [--version-code 26] [--from internal] [--to alpha] [--dry-run]
+//   node scripts/play-promote.mjs [--version-code 26] [--from internal] [--to alpha] [--dry-run] [--no-notes] [--language en-AU]
+//
+// Release notes come from release-notes/<version>.txt (the version is read
+// from the release's name, such as "29 (1.7.1)") and are sent in the store
+// listing's default language (or --language). Without a file it stops, unless the release
+// already has notes or --no-notes is given. See release-notes/README.md.
 //
 // Without --version-code it takes the highest version code in the newest
 // release on the --from track. --dry-run checks the change with Google and
@@ -17,18 +22,24 @@
 
 import { createSign } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const PACKAGE_NAME = 'app.novelroute';
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}`;
+const NOTES_DIR = fileURLToPath(new URL('../release-notes/', import.meta.url));
+/** Google Play's limit per language. */
+const MAX_NOTES = 500;
 
 function parseArgs(argv) {
-  const args = { from: 'internal', to: 'alpha', dryRun: false, versionCode: undefined };
+  const args = { from: 'internal', to: 'alpha', dryRun: false, versionCode: undefined, notes: true, language: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') args.dryRun = true;
     else if (a === '--from') args.from = argv[++i];
     else if (a === '--to') args.to = argv[++i];
     else if (a === '--version-code') args.versionCode = argv[++i];
+    else if (a === '--no-notes') args.notes = false;
+    else if (a === '--language') args.language = argv[++i];
     else throw new Error(`Unknown argument: ${a}`);
   }
   if (args.versionCode === '' || args.versionCode === 'latest') args.versionCode = undefined;
@@ -106,6 +117,39 @@ function pickRelease(track, versionCode) {
   return best;
 }
 
+/** The app version in a release name such as "29 (1.7.1)", or null. */
+function versionFromRelease(release) {
+  return release.name?.match(/\d+\.\d+\.\d+/)?.[0] ?? null;
+}
+
+/** The notes text for a version from release-notes/, or null if there's no file. */
+function readNotes(version) {
+  const file = `${NOTES_DIR}${version}.txt`;
+  if (!existsSync(file)) return null;
+  const text = readFileSync(file, 'utf8').trim();
+  if (!text) throw new Error(`${file} is empty`);
+  if (text.length > MAX_NOTES) throw new Error(`${file} is ${text.length} characters; Google Play allows ${MAX_NOTES}`);
+  return text;
+}
+
+async function releaseNotesFor(token, editId, release, args) {
+  if (!args.notes) return release.releaseNotes;
+  const version = versionFromRelease(release);
+  const text = version ? readNotes(version) : null;
+  if (text) {
+    const defaultLanguage = args.language ?? (await play(token, 'GET', `/edits/${editId}/details`)).defaultLanguage;
+    if (!defaultLanguage) throw new Error("Couldn't read the store listing's default language: pass --language");
+    console.log(`Release notes: release-notes/${version}.txt (${defaultLanguage}).`);
+    return [{ language: defaultLanguage, text }];
+  }
+  if (release.releaseNotes?.length) return release.releaseNotes;
+  throw new Error(
+    version
+      ? `No release notes for ${version}: add apps/mobile/release-notes/${version}.txt, or pass --no-notes`
+      : `Couldn't read the version from the release name "${release.name}": pass --no-notes to promote without notes`,
+  );
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const token = await getAccessToken(loadKey());
@@ -114,6 +158,7 @@ async function main() {
     const from = await play(token, 'GET', `/edits/${edit.id}/tracks/${args.from}`);
     const { release, versionCode } = pickRelease(from, args.versionCode);
     console.log(`Found ${release.name ?? 'release'} (version code ${versionCode}) on ${args.from}.`);
+    const releaseNotes = await releaseNotesFor(token, edit.id, release, args);
 
     await play(token, 'PUT', `/edits/${edit.id}/tracks/${args.to}`, {
       track: args.to,
@@ -122,7 +167,7 @@ async function main() {
           name: release.name,
           versionCodes: [versionCode],
           status: 'completed',
-          ...(release.releaseNotes ? { releaseNotes: release.releaseNotes } : {}),
+          ...(releaseNotes ? { releaseNotes } : {}),
         },
       ],
     });
