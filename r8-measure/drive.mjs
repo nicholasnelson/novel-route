@@ -72,7 +72,7 @@ await menu(/^Plan a walk$/); await look('planner');
 await tap(/^Test library three/); await tap(/^Test library four/); await tap(/^Show route$/, 8000); await look('route');
 await tap(/^Start walking$/, 4000); await look('walking');
 sh(`am force-stop ${PKG}`); await start(); await look('restarted-mid-walk');
-await tap(/^End walk$/); await tap(/^End walk$/); await dismissHints();
+await tap(/^End walk$/); await tap(/^END WALK$/); await dismissHints();
 await menu(/^My visits$/); await look('my-visits-after-restart'); await tap(/^Close$/);
 await menu(/^Add a missing library$/); await look('add-missing');
 await tap(/No, a different one/); await tap(/^Take photo$/, 6000); await look('camera');
