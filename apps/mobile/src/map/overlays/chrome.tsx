@@ -62,7 +62,7 @@ export function StatusPill({ kind, onAction }: { kind: StatusPillKind; onAction(
  * with the icons on the right so they line up under the button. `highlight` rings the button while
  * the menu hint points at it.
  */
-export function MapMenu({ open, highlight, onToggle, onNearby, onPlanWalk, onMyVisits, onAddMissing, onShareApp, onHelp }: {
+export function MapMenu({ open, highlight, onToggle, onNearby, onPlanWalk, onMyVisits, onAddMissing, onShareApp, onFeedback, onHelp }: {
   open: boolean;
   highlight?: boolean;
   onToggle(): void;
@@ -71,6 +71,7 @@ export function MapMenu({ open, highlight, onToggle, onNearby, onPlanWalk, onMyV
   onMyVisits(): void;
   onAddMissing(): void;
   onShareApp(): void;
+  onFeedback(): void;
   onHelp(): void;
 }) {
   const styles = useStyles();
@@ -93,14 +94,8 @@ export function MapMenu({ open, highlight, onToggle, onNearby, onPlanWalk, onMyV
           <MenuPill label={S.menu.myVisits} icon="journal-outline" onPress={onMyVisits} />
           <MenuPill label={S.menu.addMissing} icon="camera-outline" onPress={onAddMissing} />
           <MenuPill label={S.menu.shareApp} icon="share-social-outline" onPress={onShareApp} />
-          <Pressable
-            onPress={onHelp}
-            accessibilityRole="button"
-            accessibilityLabel={S.menu.help}
-            style={({ pressed }) => [styles.fab, pressed && styles.pressed]}
-          >
-            <Ionicons name="help" size={22} color={colors.ink} />
-          </Pressable>
+          <MenuPill label={S.menu.feedback} icon="mail-outline" onPress={onFeedback} />
+          <MenuPill label={S.menu.help} icon="help-circle-outline" onPress={onHelp} />
         </>
       )}
     </View>

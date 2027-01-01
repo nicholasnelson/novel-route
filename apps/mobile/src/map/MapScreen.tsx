@@ -82,6 +82,7 @@ import { cancelMissingReports, cancelReport, cancelSeenReports, describeSighting
 import { refreshSightings, sendNextReport } from '../data/reports';
 import { flushEvents, setAnalyticsLocation, startAnalytics, track, trackOpen } from '../data/analytics';
 import { requestReviewIfDue } from '../data/review';
+import { sendFeedback } from '../feedback';
 import { isReviewDue } from '../store/review';
 import { isAnalyticsOn, setAnalyticsOn } from '../store/analytics';
 import { bearingDegrees, formatDistance, normalizeDegrees } from '../geo/bearing';
@@ -131,6 +132,8 @@ const PENDING_RETRY_DELAYS_MS = [3000, 4000, 6000, 8000, 10000, 12000, 15000, 15
 /** Walking pace: above this, GPS course is a better "forward" than an uncalibrated compass. */
 const MIN_COURSE_SPEED = 0.8;
 const UNDO_TIMEOUT_MS = 6000;
+/** After an app open, the review sheet (if due) waits this long, so the map is drawn first. */
+const REVIEW_AFTER_OPEN_MS = 4000;
 /** While the app is open, queued shared-visit reports go one at a time, this far apart (at random). */
 const REPORT_GAP_MIN_MS = 2 * 60 * 1000;
 const REPORT_GAP_MAX_MS = 5 * 60 * 1000;
@@ -180,8 +183,16 @@ export default function MapScreen() {
   const [summaries, setSummaries] = useState<Map<string, VisitSummary>>(new Map());
   const [now, setNow] = useState(() => Date.now());
   const [seenHints, setSeenHints] = useState<Set<HintKey> | null>(null);
-  /** Set by the visit that reaches REVIEW_AFTER_VISITS; Play's review sheet is asked for once the undo toast has gone. */
+  /**
+   * Set on an app open once the visit log has reached REVIEW_AFTER_VISITS, so Play's review sheet
+   * comes on the next open after the third visit, not straight after marking it.
+   */
   const [reviewDue, setReviewDue] = useState(false);
+  const checkReviewAfterOpen = useCallback((database: Db) => {
+    setTimeout(() => {
+      isReviewDue(database).then((due) => { if (due) setReviewDue(true); }).catch(() => {});
+    }, REVIEW_AFTER_OPEN_MS);
+  }, []);
 
   const [permission, setPermission] = useState<{ status: PermissionState; canAskAgain: boolean } | null>(null);
   const [position, setPosition] = useState<PositionFix | null>(null);
@@ -405,6 +416,7 @@ export default function MapScreen() {
         setAnalyticsOnState(await isAnalyticsOn(database));
         startAnalytics(database);
         trackOpen(database, 'cold').catch(() => {});
+        checkReviewAfterOpen(database);
         if (cancelled) return;
         // Set in the same render as the permission, so following never starts and jumps away.
         if (savedCamera && !savedWalk?.walking) {
@@ -427,7 +439,7 @@ export default function MapScreen() {
       }
     })();
     return () => { cancelled = true; };
-  }, [dbAttempt]);
+  }, [dbAttempt, checkReviewAfterOpen]);
 
   // The whole map from the server, on first launch and then at most daily (no-op otherwise).
   // Going to the background cancels the download (Android may cut it off anyway,
@@ -493,13 +505,16 @@ export default function MapScreen() {
     if (!db) return;
     let wasActive = AppState.currentState === 'active';
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active' && !wasActive) trackOpen(db, 'warm').catch(() => {});
+      if (state === 'active' && !wasActive) {
+        trackOpen(db, 'warm').catch(() => {});
+        checkReviewAfterOpen(db);
+      }
       if (state === 'background') flushEvents(db).catch(() => {});
       wasActive = state === 'active';
     });
     const timer = setInterval(() => { if (AppState.currentState === 'active') flushEvents(db).catch(() => {}); }, ANALYTICS_FLUSH_MS);
     return () => { sub.remove(); clearInterval(timer); };
-  }, [db]);
+  }, [db, checkReviewAfterOpen]);
 
   useEffect(() => {
     if (permission) setAnalyticsLocation(permission.status);
@@ -614,19 +629,20 @@ export default function MapScreen() {
 
   useEffect(() => { syncTilesRef.current = syncTiles; }, [syncTiles]);
 
-  // Google Play's review sheet, once ever, after the third visit (docs/ux.md "Rating, sharing and
-  // more hints"): only once the undo toast has gone (an undone visit doesn't count, as it's checked
-  // again) and not while walking, so it never covers the walk's directions.
+  // Google Play's review sheet, once ever, on the next app open after the third visit (docs/ux.md
+  // "Rating, sharing and more hints"), when nothing else is going on: no undo toast, drawer or
+  // menu open, and not while walking, so it never covers the walk's directions.
   const walkingNow = !!walk?.walking;
+  const busyForReview = !!toast || walkingNow || !!selectedId || menuOpen;
   const askingReviewRef = useRef(false);
   useEffect(() => {
-    if (!db || !reviewDue || toast || walkingNow || askingReviewRef.current) return;
+    if (!db || !reviewDue || busyForReview || askingReviewRef.current) return;
     askingReviewRef.current = true;
     requestReviewIfDue(db).finally(() => {
       askingReviewRef.current = false;
       setReviewDue(false);
     });
-  }, [db, reviewDue, toast, walkingNow]);
+  }, [db, reviewDue, busyForReview]);
 
   // Ignores a second tap while a visit is still being logged.
   const recordingVisitRef = useRef(false);
@@ -653,7 +669,6 @@ export default function MapScreen() {
       cancelMissingReports(db, libraryId).catch(() => {});
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setToast(visit);
-      if (await isReviewDue(db)) setReviewDue(true);
       await reloadVisitState(db, selectedId);
       // A stop on the walk, however it was marked visited.
       const current = walkRef.current;
@@ -1487,6 +1502,7 @@ export default function MapScreen() {
               track('share_app');
               Share.share({ message: S.shareApp.message }).catch(() => {});
             }}
+            onFeedback={() => { setMenuOpen(false); sendFeedback(); }}
             onHelp={() => { setMenuOpen(false); setMapKeyOpen(true); }}
           />
         </View>
