@@ -1,8 +1,13 @@
 # Release pipeline
 
-How a change goes from an approved request to closed testers. Set up
-2026-12-11. Nic approves twice: the design, and the internal build before it
-goes to closed testing.
+How a change goes from an approved request to open testers and then
+production. Set up 2026-12-11. Nic approves each step: the design, the
+internal build before it goes to open testing, and production.
+
+Tracks (since 2027-01-02, after production access): **internal** (Nic, Jess,
+maybe family) → **open testing** (Play's `beta` track, anyone who joins) →
+**production**. Closed testing (`alpha`) was only needed for production
+access and is no longer used.
 
 ## The flow
 
@@ -27,17 +32,17 @@ goes to closed testing.
    sends the build to the Play **internal testing** track as a completed
    release, so internal testers can install it straight away.
 5. **Nic tests it.** **Gate 2: Nic approves the internal build.**
-6. **Promote to closed testing.** Only after Nic's yes:
+6. **Promote to open testing.** Only after Nic's yes:
 
    ```sh
    cd apps/mobile
-   npx eas-cli workflow:run .eas/workflows/promote-closed.yml -F version_code=<code>
+   npx eas-cli workflow:run .eas/workflows/promote-open.yml -F version_code=<code>
    ```
 
-   This moves that exact build from internal to the closed (alpha) track,
+   This moves that exact build from internal to the open testing (beta) track,
    with the release notes from `release-notes/<version>.txt` in the store
    listing's default language. It stops if that file is missing.
-   Google reviews closed-track changes before testers get them. Add
+   Google reviews testing-track changes before testers get them. Add
    `-F dry_run=true` to check the change with Google without making it.
    Started without inputs (for example from the Expo dashboard or Expo's MCP
    tools), it promotes the newest internal build, so only start it after the
@@ -47,7 +52,7 @@ goes to closed testing.
    `.eas/workflows/check-promote-key.yml`, which is always a dry run.
 7. **Wrap up.** Merge the pull request and add the release to
    `docs/testing-log.md`.
-8. **Production.** The service account can't release to production, so Nic
+8. **Production.** Only after Nic's yes. The service account can't release to production, so Nic
    promotes in Play Console and pastes the same `release-notes/<version>.txt`
    text into the release notes box.
 
@@ -56,7 +61,7 @@ goes to closed testing.
 | Piece | Where |
 | --- | --- |
 | Build and send to internal | `apps/mobile/.eas/workflows/internal-release.yml` |
-| Promote internal to closed | `apps/mobile/.eas/workflows/promote-closed.yml` |
+| Promote internal to open testing | `apps/mobile/.eas/workflows/promote-open.yml` |
 | Promotion script | `apps/mobile/scripts/play-promote.mjs` (Play Developer API, no packages) |
 | Release notes | `apps/mobile/release-notes/<version>.txt`, sent by the promotion script |
 | Upload key | The `eas-submit` service account's key held in Expo credentials, used by `eas submit` |
@@ -73,7 +78,7 @@ The script also runs on its own, for example from WSL:
 GOOGLE_PLAY_PROMOTE_KEY=/path/to/key.json node apps/mobile/scripts/play-promote.mjs --version-code 26 --dry-run
 ```
 
-Options: `--from internal` (default), `--to alpha` (default),
+Options: `--from internal` (default), `--to beta` (default; `alpha` is closed testing),
 `--version-code N` (default: newest build on the `--from` track), `--dry-run`,
 `--no-notes` (promote without release notes; otherwise it stops when
 `release-notes/<version>.txt` is missing and the release has none),

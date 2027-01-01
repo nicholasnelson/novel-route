@@ -1,4 +1,4 @@
-# Checks the promotion key and the closed-testing move with Google without
+# Checks the promotion key and the open-testing move with Google without
 # changing anything on Play: it always runs the promotion script as a dry run.
 # Safe to run any time, including from tools that can't pass inputs.
 name: Check promotion key (dry run)
@@ -8,7 +8,7 @@ on:
 
 jobs:
   check:
-    name: Dry run of internal to closed testing
+    name: Dry run of internal to open testing
     environment: production
     steps:
       - uses: eas/checkout
@@ -16,4 +16,4 @@ jobs:
         run: |
           SCRIPT=scripts/play-promote.mjs
           [ -f "$SCRIPT" ] || SCRIPT=apps/mobile/scripts/play-promote.mjs
-          node "$SCRIPT" --from internal --to alpha --dry-run
+          node "$SCRIPT" --from internal --to beta --dry-run
