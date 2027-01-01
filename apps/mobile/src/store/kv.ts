@@ -22,6 +22,8 @@ export const KV_KEYS = {
   analyticsDays: 'analytics_days',
   /** Local date the app was first opened with usage statistics in it (stands in for the install date). */
   analyticsFirstDay: 'analytics_first_day',
+  /** When Google Play's in-app review was asked for (epoch ms; store/review.ts). Asked once, ever. */
+  reviewRequested: 'review_requested',
 } as const;
 
 export async function getKv(db: Db, key: string): Promise<string | null> {

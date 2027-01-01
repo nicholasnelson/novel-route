@@ -1,0 +1,4 @@
+New in this version:
+• Share Novel Route with a friend from the ••• menu
+• New tips show where to find Nearby libraries, search and walk planning
+• After a few visits, Google Play may ask what you think of the app

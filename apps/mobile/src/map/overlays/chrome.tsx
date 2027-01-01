@@ -59,15 +59,18 @@ export function StatusPill({ kind, onAction }: { kind: StatusPillKind; onAction(
 
 /**
  * The map's menu (docs/ux.md "Menu"): one round button that opens a column of pills, short words
- * with the icons on the right so they line up under the button.
+ * with the icons on the right so they line up under the button. `highlight` rings the button while
+ * the menu hint points at it.
  */
-export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onAddMissing, onHelp }: {
+export function MapMenu({ open, highlight, onToggle, onNearby, onPlanWalk, onMyVisits, onAddMissing, onShareApp, onHelp }: {
   open: boolean;
+  highlight?: boolean;
   onToggle(): void;
   onNearby(): void;
   onPlanWalk(): void;
   onMyVisits(): void;
   onAddMissing(): void;
+  onShareApp(): void;
   onHelp(): void;
 }) {
   const styles = useStyles();
@@ -79,7 +82,7 @@ export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onAd
         accessibilityRole="button"
         accessibilityLabel={open ? S.menu.close : S.menu.open}
         accessibilityState={{ expanded: open }}
-        style={({ pressed }) => [styles.fab, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.fab, highlight && !open && styles.fabHighlight, pressed && styles.pressed]}
       >
         <Ionicons name={open ? 'close' : 'ellipsis-horizontal'} size={22} color={colors.ink} />
       </Pressable>
@@ -89,6 +92,7 @@ export function MapMenu({ open, onToggle, onNearby, onPlanWalk, onMyVisits, onAd
           <MenuPill label={S.menu.planWalk} icon="git-network-outline" onPress={onPlanWalk} />
           <MenuPill label={S.menu.myVisits} icon="journal-outline" onPress={onMyVisits} />
           <MenuPill label={S.menu.addMissing} icon="camera-outline" onPress={onAddMissing} />
+          <MenuPill label={S.menu.shareApp} icon="share-social-outline" onPress={onShareApp} />
           <Pressable
             onPress={onHelp}
             accessibilityRole="button"
@@ -220,6 +224,10 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
+  },
+  fabHighlight: {
+    borderWidth: 3,
+    borderColor: colors.green,
   },
   pressed: {
     opacity: 0.8,

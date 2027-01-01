@@ -13,7 +13,7 @@ export type AnalyticsScreen = (typeof ANALYTICS_SCREENS)[number];
 export const STOP_BUCKETS = ['1-3', '4-6', '7+'] as const;
 /** Days since install / since the previous open, in buckets. */
 export const DAY_BUCKETS = ['0', '1', '2-7', '8-30', '30+'] as const;
-export const HINT_NAMES = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing', 'analytics'] as const;
+export const HINT_NAMES = ['location_explained', 'tap_library', 'doors', 'menu', 'sharing', 'analytics', 'walk'] as const;
 
 /**
  * Website (novelroute.app) events, sent by apps/site/web/stats.ts. They reuse the app's text
@@ -37,6 +37,10 @@ const TEXT = {
   directions: {},
   street_library_page: {},
   share: {},
+  /** "Share Novel Route" in the menu (a link to the website). */
+  share_app: {},
+  /** Google Play's in-app review was asked for (once ever, after the third visit). Whether it showed isn't known. */
+  review_requested: {},
   walk_planned: { stops: STOP_BUCKETS, finish: ['start', 'last'], from: ['list', 'map'] },
   walk_started: { stops: STOP_BUCKETS },
   walk_finished: { stops: STOP_BUCKETS },

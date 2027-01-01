@@ -11,8 +11,11 @@ goes to closed testing.
 2. **Design.** Claude adds an HTML mockup under `docs/ux/` and a section in
    `docs/ux.md`, as for earlier screens. **Gate 1: Nic approves the design.**
 3. **Build the change.** Claude works on a `claude/...` branch, bumps
-   `version` in `apps/mobile/app.json` (the build number is set by EAS), and
-   opens a pull request so CI runs.
+   `version` in `apps/mobile/app.json` (the build number is set by EAS),
+   writes short release notes for that version in
+   `apps/mobile/release-notes/<version>.txt` (plain words, at most 500
+   characters; a test fails CI without them), and opens a pull request so CI
+   runs. Every release carries notes (Nic, 2027-01-01).
 4. **Internal release.** From that branch:
 
    ```sh
@@ -31,7 +34,9 @@ goes to closed testing.
    npx eas-cli workflow:run .eas/workflows/promote-closed.yml -F version_code=<code>
    ```
 
-   This moves that exact build from internal to the closed (alpha) track.
+   This moves that exact build from internal to the closed (alpha) track,
+   with the release notes from `release-notes/<version>.txt` in the store
+   listing's default language. It stops if that file is missing.
    Google reviews closed-track changes before testers get them. Add
    `-F dry_run=true` to check the change with Google without making it.
    Started without inputs (for example from the Expo dashboard or Expo's MCP
@@ -42,6 +47,9 @@ goes to closed testing.
    `.eas/workflows/check-promote-key.yml`, which is always a dry run.
 7. **Wrap up.** Merge the pull request and add the release to
    `docs/testing-log.md`.
+8. **Production.** The service account can't release to production, so Nic
+   promotes in Play Console and pastes the same `release-notes/<version>.txt`
+   text into the release notes box.
 
 ## Pieces
 
@@ -50,6 +58,7 @@ goes to closed testing.
 | Build and send to internal | `apps/mobile/.eas/workflows/internal-release.yml` |
 | Promote internal to closed | `apps/mobile/.eas/workflows/promote-closed.yml` |
 | Promotion script | `apps/mobile/scripts/play-promote.mjs` (Play Developer API, no packages) |
+| Release notes | `apps/mobile/release-notes/<version>.txt`, sent by the promotion script |
 | Upload key | The `eas-submit` service account's key held in Expo credentials, used by `eas submit` |
 | Promotion key | `GOOGLE_PLAY_PROMOTE_KEY`, an Expo file variable (production, secret): a second JSON key for the same `eas-submit` service account |
 
@@ -65,7 +74,10 @@ GOOGLE_PLAY_PROMOTE_KEY=/path/to/key.json node apps/mobile/scripts/play-promote.
 ```
 
 Options: `--from internal` (default), `--to alpha` (default),
-`--version-code N` (default: newest build on the `--from` track), `--dry-run`.
+`--version-code N` (default: newest build on the `--from` track), `--dry-run`,
+`--no-notes` (promote without release notes; otherwise it stops when
+`release-notes/<version>.txt` is missing and the release has none),
+`--language xx-XX` (the notes' language; default: the listing's default language from Play).
 
 ## Local builds
 
