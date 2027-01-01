@@ -1,6 +1,7 @@
 /**
  * novelroute.app: static site (public/) served by Workers static assets.
- * The script sends www.novelroute.app to the bare domain and adds security headers.
+ * The script sends www.novelroute.app to the bare domain and retired pages to the home page, and
+ * adds security headers.
  */
 interface Env {
   ASSETS: Fetcher;
@@ -50,6 +51,7 @@ export default {
       url.hostname = 'novelroute.app';
       return Response.redirect(url.toString(), 301);
     }
+    if (isRetiredPage(url.pathname)) return Response.redirect('https://novelroute.app/', 301);
     const asset = await env.ASSETS.fetch(request);
     let response = new Response(asset.body, asset);
     if (isMapPage(url.pathname) && response.ok && response.headers.get('Content-Type')?.startsWith('text/html')) {
@@ -59,6 +61,14 @@ export default {
     return response;
   },
 };
+
+/**
+ * The closed test's sign-up page, removed when the app reached Google Play. Its address was shared
+ * publicly (social posts, messages), so it keeps leading somewhere.
+ */
+function isRetiredPage(pathname: string): boolean {
+  return pathname === '/testing' || pathname === '/testing/' || pathname === '/testing.html';
+}
 
 /** The web map's page (served at /map; /map.html redirects there). */
 function isMapPage(pathname: string): boolean {

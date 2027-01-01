@@ -121,13 +121,13 @@ FROM novel_route_events WHERE blob1 = 'screen' GROUP BY from_screen, to_screen O
 
 ## Website (novelroute.app)
 
-Added 2026-12-08: which pages get visited, whether the web map is used, and how far people get
-through the testing sign-up.
+Added 2026-12-08: which pages get visited, whether the web map is used, and how many people go on
+to get the app.
 
 - **Page visits and referrers:** Cloudflare Web Analytics, switched on for the zone in the
   Cloudflare dashboard (the beacon is added at the edge; nothing in the repo). Cookieless. View it
   in the dashboard under *Analytics & Logs → Web Analytics* (novelroute.app).
-- **Map use and the sign-up funnel:** `apps/site/web/stats.ts` posts to the same `POST /v1/events`
+- **Map use and taps to get the app:** `apps/site/web/stats.ts` posts to the same `POST /v1/events`
   (CORS allows novelroute.app). Its event names and values are typed from the shared allowlist, so
   the type check fails if they drift. Context `os: "web"`, `appVersion` = the site version in stats.ts.
   A random visit ID in the tab's `sessionStorage` links one visit's events (gone when the tab
@@ -136,13 +136,17 @@ through the testing sign-up.
 
 | Event | Props (column) |
 |---|---|
-| `web_page` | `screen` (blob7): `home`, `map`, `app`, `testing`, `privacy`, `other`; `source` (blob11): `none`, `internal`, `search`, `social`, `other` |
+| `web_page` | `screen` (blob7): `home`, `map`, `app`, `privacy`, `other`; `source` (blob11): `none`, `internal`, `search`, `social`, `other` |
 | `web_map_ready` | (libraries drawn on the map) |
 | `web_locate` | `result` (blob10): `granted`, `denied`, `error` |
 | `web_library_opened` | `from` (blob8): `map`, `list` |
 | `web_directions`, `web_street_library_page` | |
-| `web_get_app` | `screen` (blob7): the page the app or testing link was on |
-| `web_testing` | `result` (blob10): `join_tapped`, `joined`, `not_yet`, `play_opened` |
+| `web_get_app` | `screen` (blob7): the page the link was on. `app` is a tap through to Google Play; other pages link to `/app` |
+
+The closed test's sign-up page (`/testing`) was removed in January 2027 and redirects to the home
+page. Data from before then also has `web_page` with `screen` = `testing`, and `web_testing` events
+with its sign-up steps in `result` (blob10). Until then, `web_get_app` from `app` meant a tap
+through to that page.
 
 ```sql
 -- Website: events per day, last 14 days
@@ -150,12 +154,12 @@ SELECT toStartOfDay(timestamp) AS day, blob1 AS event, blob7 AS page, count() AS
 FROM novel_route_events WHERE blob4 = 'web' AND timestamp > NOW() - INTERVAL '14' DAY
 GROUP BY day, event, page ORDER BY day, event;
 
--- Testing sign-up funnel, last 30 days: visits that reached each step
-SELECT blob1 AS event, blob10 AS step, count(DISTINCT blob2) AS visits
+-- Getting the app, last 30 days: visits that saw the app page, and that tapped through to Google Play
+SELECT blob1 AS event, count(DISTINCT blob2) AS visits
 FROM novel_route_events
 WHERE blob4 = 'web' AND timestamp > NOW() - INTERVAL '30' DAY
-  AND ((blob1 = 'web_page' AND blob7 = 'testing') OR blob1 = 'web_testing')
-GROUP BY event, step ORDER BY visits DESC;
+  AND blob1 IN ('web_page', 'web_get_app') AND blob7 = 'app'
+GROUP BY event ORDER BY visits DESC;
 
 -- Web map: visits, maps drawn, located, libraries opened, directions
 SELECT blob1 AS event, count() AS times, count(DISTINCT blob2) AS visits

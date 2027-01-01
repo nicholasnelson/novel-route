@@ -47,7 +47,7 @@
       <li>When you mark a visit, or that a library wasn't there, the app later tells our server which library and which day, with no name, account or ID, so other readers can see when it was last seen. You can turn this off.</li>
       <li>To show libraries and the map, the app sends the <em>approximate area</em> you're looking at to the library data service and the map provider. It doesn't send your exact position.</li>
       <li>The app counts which of its features get used (from version 1.5.0), with no name, account, ID or location, so we know what to improve. You can turn this off.</li>
-      <li>The website counts page visits and how the map and testing page are used, with no cookies, name, IP address or location.</li>
+      <li>The website counts page visits and how the map is used, with no cookies, name, IP address or location.</li>
       <li>If the app crashes, a crash report (with no location and no IP address) is sent to our error-tracking service so we can fix it.</li>
     </ul>
 
@@ -231,7 +231,8 @@
         Each page sends our server a short record: which page, and whether you came from a search
         engine, social media, another site or nowhere (not the address itself). The map also records
         when it loads, whether location was allowed, and when a library, “Directions” or “Street
-        Library page” is opened (not which library). The testing page records each sign-up step.
+        Library page” is opened (not which library). A tap on a link to get the app is
+        counted too, with the page it was on.
       </li>
       <li>
         These records share a random visit number, kept in your browser only until you close the tab,
