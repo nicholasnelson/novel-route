@@ -1,0 +1,49 @@
+# One-off test on the restore-test branch; never merge. Builds the app from this commit with a fake
+# API address (nothing reaches the live server, Sentry is off) and runs a real Android backup,
+# uninstall, reinstall and restore on emulators.
+name: Restore test
+on:
+  push:
+    branches: [restore-test]
+permissions:
+  contents: read
+concurrency:
+  group: restore-test
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@v4
+        id: apks
+        with:
+          path: apks
+          key: apks-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/plugins/**', 'apps/mobile/app.json', '.github/restore-test/build.sh') }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.apks.outputs.cache-hit != 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.apks.outputs.cache-hit != 'true'
+        run: bash .github/restore-test/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: apks, retention-days: 3 }
+  restore:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - run: bash .github/restore-test/emulator.sh ${{ matrix.api }}
+      - run: python3 .github/restore-test/run.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "result-api${{ matrix.api }}", path: out, retention-days: 7 }
