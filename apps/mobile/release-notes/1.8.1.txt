@@ -1,2 +1,6 @@
 New in this version:
-• If your phone backs up to your Google account, your visits and settings are now included, so they come back when you reinstall or change phones
+• Share Novel Route with a friend from the ••• menu
+• Send feedback and Help are now in the ••• menu too
+• New tips show where to find Nearby libraries, search and walk planning
+• After a few visits, Google Play may ask what you think of the app
+• If your phone backs up to your Google account, your visits and settings now come back when you reinstall or change phones
