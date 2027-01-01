@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# The runner's default Java is newer than this Gradle setup accepts; EAS builds use 17 too.
+export JAVA_HOME="$JAVA_HOME_17_X64" PATH="$JAVA_HOME_17_X64/bin:$PATH"
 export EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 EXPO_PUBLIC_MAPBOX_TOKEN=pk.restore-test SENTRY_DISABLE_AUTO_UPLOAD=true EXPO_NO_TELEMETRY=1 CI=1
 npm ci --no-audit --no-fund
 mkdir -p apks
