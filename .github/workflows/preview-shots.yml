@@ -4,7 +4,7 @@ on:
   push:
     branches: [site-minimal-preview]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -20,8 +20,9 @@ jobs:
       - run: sudo apt-get install -y -q fonts-noto-core fonts-roboto fonts-urw-base35 fonts-open-sans > /dev/null
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright-core@1.63.0
       - run: node .preview/shoot.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Put the pictures on a throwaway branch
         if: always()
-        with:
-          name: shots
-          path: /tmp/shots
+        run: |
+          cd /tmp/shots && git init -q -b site-minimal-shots && git add -A
+          git -c user.name=preview -c user.email=preview@users.noreply.github.com commit -q -m shots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site-minimal-shots
