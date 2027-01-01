@@ -14,6 +14,7 @@ export const S = {
     help: 'Help and map key',
     centreOnMe: 'Centre on me',
     shareApp: 'Share Novel Route',
+    feedback: 'Send feedback',
     hintTitle: 'More in the ••• menu',
     hint: 'Tap ••• at the top right for Nearby libraries, where you can also search for a suburb or street. Plan a walk and My visits are there too.',
   },
