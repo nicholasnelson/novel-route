@@ -1,0 +1,2 @@
+New in this version:
+• If your phone backs up to your Google account, your visits and settings are now included, so they come back when you reinstall or change phones
