@@ -20,7 +20,7 @@ interface Env {
  * its tile and style hosts (docs.mapbox.com, "CSP directives"). Inline styles stay allowed: Mapbox
  * GL sets them.
  */
-export const CONTENT_SECURITY_POLICY = [
+const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
