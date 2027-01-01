@@ -4,7 +4,7 @@ Status: **implemented** (October 2026). Written 2026-10-07 as the plan; the near
 
 Replaces the boolean "visited" set (`src/store/visitedStore.ts`) with a log of individual visits, so the app can show both **whether** a library has been visited and **how recently** (freshness).
 
-Visit data stays **on the device only** in v1 (no accounts, no sync).
+Visit data stays **on the device only** in v1 (no accounts, no sync). If the phone backs up to a Google account, the visits are in that backup: see [backup.md](./backup.md).
 
 ## Data model (expo-sqlite)
 

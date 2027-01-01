@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. Keep the same as data_extraction_rules.xml. See docs/backup.md. -->
+<full-backup-content>
+  <include domain="file" path="SQLite/"/>
+</full-backup-content>

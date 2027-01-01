@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and higher. A section left out would mean "everything", so both are here. See docs/backup.md. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <include domain="file" path="SQLite/"/>
+  </cloud-backup>
+  <device-transfer>
+    <include domain="file" path="SQLite/"/>
+  </device-transfer>
+</data-extraction-rules>
