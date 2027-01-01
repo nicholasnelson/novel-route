@@ -36,7 +36,6 @@ const PAGES: Record<string, WebPage> = {
   '/': 'home',
   '/index.html': 'home',
   '/map': 'map',
-  '/app': 'app',
   '/privacy': 'privacy',
 };
 const page: WebPage = PAGES[location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'] || 'other';
@@ -130,15 +129,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flush(true);
 });
 
-// Links to the app page, from any other page, and to the app on Google Play.
+// Links to the app on Google Play.
 document.addEventListener('click', (e) => {
   const target = e.target instanceof Element ? e.target : null;
   const link = target?.closest<HTMLAnchorElement>('a[href]');
-  if (!link) return;
-  const toAppPage = link.hostname === location.hostname && link.pathname === '/app' && location.pathname !== '/app';
-  if (toAppPage || link.hostname === 'play.google.com') {
-    track('web_get_app', { screen: page });
-  }
+  if (link?.hostname === 'play.google.com') track('web_get_app', { screen: page });
 });
 
 window.nrStats = { track, setLocation, page };

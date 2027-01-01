@@ -1,50 +1,35 @@
 :root {
-  --paper: #f7f3ea;
-  --paper-deep: #efe8d8;
-  --ink: #23211c;
-  --ink-soft: #5d584e;
-  --line: #e2d9c6;
+  --paper: #fcfbf8;
+  --paper-deep: #f3f0e8;
+  --ink: #1d1c19;
+  --ink-soft: #625e55;
+  --line: #e8e4da;
   --green: #1f8f3a;
-  --green-deep: #17722e;
+  --button: #187a30;
+  --button-hover: #126326;
   --button-ink: #ffffff;
-  --link: #1c6f33;
-  --shot-border: rgba(35, 33, 28, 0.12);
-  --card: #fffdf8;
+  --link: #176a2d;
+  --card: #ffffff;
   --serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #171a17;
-    --paper-deep: #1f231f;
-    --ink: #ece8de;
-    --ink-soft: #aaa597;
-    --line: #2f342e;
-    --green: #35a853;
-    --green-deep: #2c9147;
-    --button-ink: #0f1410;
+  :root {
+    --paper: #131513;
+    --paper-deep: #1e211e;
+    --ink: #eeebe3;
+    --ink-soft: #a8a498;
+    --line: #2b2f2b;
+    --green: #4cc06d;
+    --button: #4cc06d;
+    --button-hover: #6bd088;
+    --button-ink: #0c120d;
     --link: #7fd197;
-    --shot-border: rgba(236, 232, 222, 0.14);
-    --card: #1c201c;
+    --card: #1a1d1a;
     color-scheme: dark;
   }
-}
-
-:root[data-theme="dark"] {
-  --paper: #171a17;
-  --paper-deep: #1f231f;
-  --ink: #ece8de;
-  --ink-soft: #aaa597;
-  --line: #2f342e;
-  --green: #35a853;
-  --green-deep: #2c9147;
-  --button-ink: #0f1410;
-  --link: #7fd197;
-  --shot-border: rgba(236, 232, 222, 0.14);
-  --card: #1c201c;
-  color-scheme: dark;
 }
 
 * {
@@ -55,13 +40,22 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Header, content, footer: the footer sits at the bottom of the window on short pages. */
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.6;
+}
+
+main {
+  flex: 1;
 }
 
 img {
@@ -88,7 +82,7 @@ h2,
 h3 {
   font-family: var(--serif);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0 0 0.45em;
   text-wrap: balance;
@@ -98,29 +92,29 @@ p {
   margin: 0 0 1em;
 }
 
-.wrap {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 16px;
+[hidden] {
+  display: none !important;
 }
 
-/* A readable measure, still aligned with the rest of the page. */
-.narrow > * {
-  max-width: 640px;
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 /* Header and footer */
 .site-header {
-  padding: 22px 0;
+  padding: 20px 0;
 }
 
 .site-header .wrap,
 .site-footer .wrap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 24px;
 }
 
 .brand {
@@ -130,7 +124,7 @@ p {
   color: var(--ink);
   text-decoration: none;
   font-family: var(--serif);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
@@ -140,76 +134,114 @@ p {
   border-radius: 8px;
 }
 
-.header-links {
-  display: flex;
-  gap: 20px;
-}
-
-.header-link,
-.site-footer a {
+.site-footer {
+  padding: 24px 0;
   color: var(--ink-soft);
-  text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
-.header-link:hover,
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer nav {
+  display: flex;
+  gap: 24px;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+.site-footer nav a {
+  text-decoration: none;
+}
+
 .site-footer a:hover {
   color: var(--ink);
   text-decoration: underline;
 }
 
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 0 40px;
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-}
-
-.site-footer .wrap {
-  flex-wrap: wrap;
-}
-
-.site-footer nav {
-  display: flex;
-  gap: 20px;
-}
-
-/* Screenshots */
-.shot {
-  margin: 0;
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1px solid var(--shot-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 18px 40px -18px rgba(35, 33, 28, 0.35);
-  background: var(--paper-deep);
-}
-
-/* Hero */
-.hero {
-  padding: 40px 0 88px;
-}
-
-.hero .wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: 64px;
-  align-items: center;
-}
-
-.hero h1 {
-  font-size: clamp(2.4rem, 4.6vw, 3.4rem);
-}
-
-.hero h1 .line {
-  display: block;
-}
-
-/* Wide screens: "Find your next …" stays on one line whatever the word. */
-.hero h1 .line + .line {
+/* Buttons */
+.button {
+  display: inline-block;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-/* The word that riffles through genres on load, like turning pages (see index.html). */
+button.button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--button-hover);
+}
+
+.button.secondary {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.button.secondary:hover {
+  background: var(--paper-deep);
+}
+
+/* Home */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: center;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.home h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4em;
+}
+
+/* The changing word has a line of its own, so the headline never reflows. */
+.home h1 .line,
+.home h1 .word {
+  display: block;
+}
+
+.lede {
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+  margin-bottom: 32px;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.phone {
+  width: auto;
+  height: clamp(480px, 70vh, 680px);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+
+/* The word that riffles through genres on load, like turning pages (web/spin.ts). */
 .spin {
   position: relative;
   display: inline-block;
@@ -259,209 +291,47 @@ p {
   white-space: nowrap;
 }
 
-.lede {
-  font-size: 1.22rem;
-  color: var(--ink-soft);
-  max-width: 30em;
-  margin-bottom: 32px;
+@media (max-width: 800px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .phone {
+    width: min(280px, 100%);
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .home .button {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  margin: 0;
-}
-
-.button {
-  display: inline-block;
-  padding: 13px 24px;
-  border-radius: 12px;
-  background: var(--green);
-  color: var(--button-ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-button.button {
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.button.secondary {
-  background: var(--paper-deep);
-  color: var(--ink);
-}
-
-.button:hover {
-  background: var(--green-deep);
-}
-
-.note {
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-}
-
-.hero-shot {
-  justify-self: center;
-  width: min(320px, 78vw);
-}
-
-/* Steps */
-.steps {
-  padding: 24px 0 96px;
-}
-
-.step-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px;
-  counter-reset: step;
-}
-
-.step-list li {
-  counter-increment: step;
-}
-
-.step-list .shot {
-  width: min(260px, 100%);
-  margin-bottom: 28px;
-}
-
-.step-list h2 {
-  font-size: 1.5rem;
-}
-
-.step-list h2::before {
-  content: counter(step) ".";
-  color: var(--green);
-  margin-right: 0.35em;
-}
-
-.step-list p {
-  color: var(--ink-soft);
-  max-width: 22em;
-  margin: 0;
-}
-
-/* Walks and visits: laid out like the steps (under the first two), not numbered. */
-.extras {
-  padding: 0 0 96px;
-}
-
-.extra-list h2::before {
-  content: none;
-}
-
-/* Doors */
-.doors {
-  background: var(--paper-deep);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 72px 0;
-}
-
-.doors h2,
-.faq h2,
-.about h2 {
-  font-size: clamp(1.8rem, 3.6vw, 2.4rem);
-}
-
-.section-intro {
-  color: var(--ink-soft);
-  font-size: 1.12rem;
-  max-width: 32em;
-}
-
-.marker-key {
-  list-style: none;
-  margin: 36px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 48px;
-}
-
-.marker-key li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.98rem;
-}
-
-.marker-key img {
-  width: 60px;
-  height: 80px;
-}
-
-/* Questions */
-.faq {
-  padding: 80px 0 0;
-}
-
-.faq h3 {
-  font-size: 1.3rem;
-  margin-top: 1.4em;
-}
-
-.faq p {
-  color: var(--ink-soft);
-}
-
-/* About */
-.about {
-  padding: 80px 0 72px;
-}
-
-.about p {
-  color: var(--ink-soft);
-}
-
-/* Long-form pages (privacy policy, 404) */
+/* Text pages (privacy policy, 404) */
 .doc {
-  max-width: 44em;
-  padding-top: 16px;
-  padding-bottom: 56px;
+  max-width: 42em;
+  padding-top: 24px;
+  padding-bottom: 48px;
 }
 
 .doc h1 {
-  font-size: clamp(2rem, 4.5vw, 2.7rem);
+  font-size: clamp(2.2rem, 5vw, 3rem);
 }
 
 .doc h2 {
   font-size: 1.4rem;
-  margin-top: 1.8em;
-}
-
-.doc .cta {
-  margin: 28px 0 0;
-}
-
-.notice {
-  margin: 28px 0 8px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: var(--paper-deep);
-  border: 1px solid var(--line);
+  margin-top: 2em;
 }
 
 .doc li {
   margin-bottom: 0.5em;
 }
 
-[hidden] {
-  display: none !important;
-}
-
 .doc .meta {
   color: var(--ink-soft);
-  margin-top: 0;
 }
 
 .doc table {
@@ -481,157 +351,4 @@ button.button {
 
 .doc .table-scroll {
   overflow-x: auto;
-}
-
-@media (max-width: 960px) {
-  /* Narrow screens: the changing word gets its own line, so the headline never reflows. */
-  .hero h1 .line + .line {
-    white-space: normal;
-  }
-
-  .hero h1 .word {
-    display: block;
-  }
-
-  .hero .wrap {
-    grid-template-columns: 1fr;
-    gap: 48px;
-  }
-
-  .hero {
-    padding: 16px 0 64px;
-  }
-
-  .step-list {
-    grid-template-columns: 1fr;
-    gap: 56px;
-  }
-
-  .step-list li {
-    display: grid;
-    grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
-    gap: 24px;
-    align-items: center;
-  }
-
-  .step-list .shot {
-    margin-bottom: 0;
-  }
-}
-
-@media (max-width: 480px) {
-  body {
-    font-size: 17px;
-  }
-
-  .step-list li {
-    grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .step-list h2 {
-    font-size: 1.3rem;
-  }
-
-  .marker-key {
-    gap: 20px 28px;
-  }
-}
-
-/* Hero: the map and the app side by side, as equals. */
-.cta-note {
-  margin: 12px 0 0;
-}
-
-/* Two ways to use Novel Route */
-.ways {
-  padding: 24px 0 56px;
-}
-
-.ways h2 {
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  margin-bottom: 20px;
-}
-
-.way-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-.way {
-  display: flex;
-  flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
-}
-
-.way h3 {
-  font-size: 1.3rem;
-}
-
-.way ul {
-  margin: 0 0 20px;
-  padding-left: 1.2em;
-  flex: 1;
-}
-
-.way li + li {
-  margin-top: 6px;
-}
-
-.way .button {
-  align-self: flex-start;
-}
-
-.header-link {
-  white-space: nowrap;
-}
-
-/* "Open the map" reads as "Map" where the header is tight. */
-.narrow-only {
-  display: none;
-}
-
-@media (max-width: 480px) {
-  .wide-only {
-    display: none;
-  }
-
-  .narrow-only {
-    display: inline;
-  }
-}
-
-/* Home: text-only hero. Left-aligned, so the headline's word animation never shifts
-   "Find your next" (centred text would move whenever the word's width changes). */
-.hero-solo .wrap {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.way p {
-  flex: 1;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.hero-solo {
-  padding-bottom: 32px;
-}
-
-.hero-solo + .ways {
-  padding-top: 0;
-}
-
-.ways + .about {
-  padding-top: 8px;
 }

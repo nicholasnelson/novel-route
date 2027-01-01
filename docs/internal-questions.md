@@ -3,8 +3,6 @@
 Open questions about the project that haven't been decided yet. Once one is decided, move it to
 the relevant doc (e.g. a decision in [release-plan.md](./release-plan.md)) and remove it here.
 
-Public questions and answers live in the "Questions" section of the site (`apps/site/public/index.html`).
-
 ---
 
 ## Donations

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Novel Route · find your next read</title>
   <meta name="description" content="Novel Route maps the street libraries around you. Open the free map in any browser, or use the Android app to remember the ones you've visited.">
-  <meta name="theme-color" content="#f7f3ea">
+  <meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131513" media="(prefers-color-scheme: dark)">
   <!-- Link previews (Facebook, LinkedIn, Messenger…); image from marketing/social/build_banner.py -->
   <meta property="og:title" content="Novel Route">
   <meta property="og:description" content="Street libraries near you. Find your next read.">
@@ -29,65 +30,33 @@
         <img src="images/icon-180.png" alt="" width="32" height="32">
         Novel Route
       </a>
-      <nav class="header-links">
-        <a class="header-link" href="/map"><span class="wide-only">Open the map</span><span class="narrow-only">Map</span></a>
-        <a class="header-link" href="/app"><span class="wide-only">Android app</span><span class="narrow-only">Android</span></a>
-      </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero hero-solo">
-      <div class="wrap">
-        <div class="hero-text">
-          <h1><span class="line">Street libraries near you.</span> <span class="line">Find your next <span class="word"><span class="spin" id="spin"><span class="spin-text">read.</span></span></span></span></h1>
-          <p class="lede">Every street library in Australia, on one map.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="ways" aria-labelledby="ways-title">
-      <div class="wrap">
-        <h2 id="ways-title" class="visually-hidden">Two ways to use Novel Route</h2>
-        <div class="way-list">
-          <div class="way">
-            <h3>Web</h3>
-            <p>The libraries nearest you, with directions.</p>
-            <a class="button" href="/map">Open the map</a>
-          </div>
-          <div class="way">
-            <h3>Android</h3>
-            <p>The map, plus your visit log, walks and streaks. Free.</p>
-            <a class="button" href="/app">Get the app</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="about">
-      <div class="wrap narrow">
-        <p>
-          Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a>
-          (not affiliated), where you can register a missing library. Free, no accounts, no ads.
-        </p>
-      </div>
-    </section>
+  <main class="wrap home">
+    <div>
+      <h1><span class="line">Street libraries near you.</span> <span class="line">Find your next <span class="word"><span class="spin" id="spin"><span class="spin-text">read.</span></span></span></span></h1>
+      <p class="lede">Every street library in Australia, on one map.</p>
+      <p class="cta">
+        <a class="button" href="/map">Open the map</a>
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=app.novelroute">Get it on Google Play</a>
+      </p>
+    </div>
+    <img class="phone" src="images/map.webp" width="540" height="1160"
+         alt="The Novel Route app's map of Prospect in Adelaide, with street libraries marked and a card pointing to the nearest one.">
   </main>
-
-  <script src="spin.js"></script>
 
   <footer class="site-footer">
     <div class="wrap">
-      <span>&copy; 2026 Nicholas Nelson</span>
+      <p>Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a> (not affiliated)</p>
       <nav>
-        <a href="/map">Web map</a>
-        <a href="/app">Android app</a>
         <a href="/privacy">Privacy</a>
         <a href="https://github.com/nicholasnelson/novel-route">GitHub</a>
         <a href="mailto:hello@novelroute.app">Contact</a>
       </nav>
     </div>
   </footer>
+  <script src="spin.js"></script>
   <script src="stats.js" defer></script>
 </body>
 </html>

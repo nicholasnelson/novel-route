@@ -4,8 +4,6 @@
 .map-page {
   height: 100vh;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 
@@ -17,6 +15,13 @@
 
 .map-header .wrap {
   max-width: none;
+  flex-wrap: nowrap;
+  padding: 0 12px;
+}
+
+.map-header .button {
+  padding: 6px 14px;
+  font-size: 0.9rem;
 }
 
 .map-main {
