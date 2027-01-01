@@ -2,8 +2,8 @@
 
 Run: python marketing/social/build_banner.py  (needs Pillow; uses Windows fonts)
 Writes one PNG per variant next to this script (drawn at 2x, then downsampled for smooth
-edges): banner-testing.png (testers page) and banner-home.png (home page). The site serves
-JPEG copies as link previews (apps/site/public/images/share-*.jpg).
+edges): banner-home.png (home page). The site serves a JPEG copy as its link preview
+(apps/site/public/images/share-home.jpg).
 """
 from pathlib import Path
 
@@ -28,7 +28,6 @@ sans = lambda size: ImageFont.truetype(str(FONTS / 'segoeui.ttf'), size * S)
 sans_bold = lambda size: ImageFont.truetype(str(FONTS / 'segoeuib.ttf'), size * S)
 
 VARIANTS = {
-    'testing': ('Android testers wanted', 'novelroute.app/testing'),
     'home': ('Free for Android', 'novelroute.app'),
 }
 

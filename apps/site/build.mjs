@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 // One file per page script, each loaded by its page with a plain <script src>. Same names and
 // paths as before the build step, so the pages didn't change.
 await build({
-  entryPoints: ['map', 'stats', 'spin', 'testing'].map((name) => join(here, 'web', `${name}.ts`)),
+  entryPoints: ['map', 'stats', 'spin'].map((name) => join(here, 'web', `${name}.ts`)),
   outdir: join(here, 'public'),
   bundle: true,
   format: 'iife',

@@ -1,6 +1,6 @@
 // Website usage statistics (docs/analytics.md "Website"): which pages are visited, whether the map
-// gets used, and how far people get through the testing sign-up. Sent to our own API
-// (POST /v1/events), which keeps only events on the shared allowlist (packages/shared/src/analytics.ts).
+// gets used, and how many people go on to get the app. Sent to our own API (POST /v1/events),
+// which keeps only events on the shared allowlist (packages/shared/src/analytics.ts).
 // The event names and values here are typed from that list, so CI fails if they fall out of step.
 // No cookies, no IP address kept, never a URL, referrer address or position. A random visit ID
 // lives in this tab's sessionStorage only, so steps of one visit can be counted together; it's
@@ -37,7 +37,6 @@ const PAGES: Record<string, WebPage> = {
   '/index.html': 'home',
   '/map': 'map',
   '/app': 'app',
-  '/testing': 'testing',
   '/privacy': 'privacy',
 };
 const page: WebPage = PAGES[location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'] || 'other';
@@ -131,13 +130,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flush(true);
 });
 
-// Links to the app or its testing page, from any page.
+// Links to the app page, from any other page, and to the app on Google Play.
 document.addEventListener('click', (e) => {
   const target = e.target instanceof Element ? e.target : null;
   const link = target?.closest<HTMLAnchorElement>('a[href]');
   if (!link) return;
-  const path = link.pathname;
-  if (link.hostname === location.hostname && (path === '/app' || path === '/testing') && path !== location.pathname) {
+  const toAppPage = link.hostname === location.hostname && link.pathname === '/app' && location.pathname !== '/app';
+  if (toAppPage || link.hostname === 'play.google.com') {
     track('web_get_app', { screen: page });
   }
 });

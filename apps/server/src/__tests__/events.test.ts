@@ -79,16 +79,16 @@ describe('POST /v1/events from the website', () => {
     const res = await post({
       context: webContext,
       events: [
-        event({ name: 'web_page', props: { screen: 'testing', source: 'social' } }),
-        event({ name: 'web_testing', props: { result: 'join_tapped' } }),
+        event({ name: 'web_page', props: { screen: 'app', source: 'social' } }),
+        event({ name: 'web_get_app', props: { screen: 'app' } }),
         event({ name: 'web_locate', props: { result: 'granted' } }),
         event({ name: 'web_page', props: { screen: 'https://evil.example/' } }),
-        event({ name: 'web_testing', props: { result: 'joined', email: 'x' } }),
+        event({ name: 'web_get_app', props: { screen: 'app', email: 'x' } }),
       ],
     });
     expect(res.status).toBe(204);
     expect(points).toHaveLength(3);
-    expect(points[0].blobs!.slice(0, 7)).toEqual(['web_page', 'abc12345def', '1.0.0', 'web', 'light', 'undetermined', 'testing']);
+    expect(points[0].blobs!.slice(0, 7)).toEqual(['web_page', 'abc12345def', '1.0.0', 'web', 'light', 'undetermined', 'app']);
   });
 
   it('answers novelroute.app with CORS headers, and other sites without', async () => {

@@ -2,7 +2,7 @@
 
 A mobile app for finding and keeping track of the street libraries (free book boxes) near you across Australia. Explore the map, log your visits, and see at a glance which boxes you haven't checked in a while.
 
-> **Early WIP / Testing** — This project is under active development and is not yet available on any app store.
+> **Get the app** — Free for Android on [Google Play](https://play.google.com/store/apps/details?id=app.novelroute). There's also a [web map](https://novelroute.app/map) for any browser.
 
 > **Disclaimer** — This project is not associated with, endorsed by, or affiliated with Street Library Australia. It uses publicly available data from [streetlibrary.org.au](https://streetlibrary.org.au/).
 
