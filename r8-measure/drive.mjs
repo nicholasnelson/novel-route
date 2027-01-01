@@ -6,10 +6,18 @@ mkdirSync('shots', { recursive: true });
 const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'buffer', maxBuffer: 1 << 28, timeout: 120000 }); return r.stdout; };
 const sh = (c) => adb('shell', c).toString().trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let n = 0;
+let n = 0, asked = 0;
+const t0 = Date.now();
+function diagnose() {
+  console.log('--- events\n' + [...new Set(sh('timeout 6 uiautomator events 2>&1 | cut -c1-420').split('\n').map((l) => l.replace(/EventTime: \d+;|^\S+ \S+ /g, '')))].slice(0, 12).join('\n'));
+  console.log('--- top\n' + sh('top -b -n 1 -m 6 | tail -7'));
+  console.log('--- anr ' + sh(`dumpsys activity processes | grep -i "notResponding=true\\|ANR" | head -5`));
+  console.log('--- focus ' + sh('dumpsys window | grep mCurrentFocus'));
+}
 function nodes() {
-  for (let i = 0; i < 4; i++) {
-    sh('rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml');
+  for (let i = 0; i < 2; i++) {
+    const said = sh('rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml 2>&1');
+    if (!/dumped to/.test(said)) { console.log(`   dump failed: ${said.slice(0, 160)}`); if (!asked++) diagnose(); }
     const x = sh('cat /sdcard/w.xml 2>/dev/null');
     if (x.includes('<hierarchy')) return [...x.matchAll(/<node [^>]*>/g)].map(([t]) => {
       const g = (k) => (t.match(new RegExp(` ${k}="([^"]*)"`)) ?? [])[1] ?? '';
@@ -22,9 +30,11 @@ function nodes() {
 async function look(name) {
   const file = `shots/${String(++n).padStart(2, '0')}-${name}.png`;
   writeFileSync(file, adb('exec-out', 'screencap', '-p'));
+  if (Date.now() - t0 > 9 * 60e3) { console.log('OUT OF TIME'); process.exit(3); }
+  const colours = spawnSync('bash', ['-c', `convert ${file} -crop 100%x55%+0+12% +repage -resize 25% -depth 8 -colors 10 -format %c histogram:info: | sort -rn | awk '{print $1,$3}' | head -10 | tr '\\n' ' '`]).stdout.toString();
   const pid = sh(`pidof ${PKG}`);
   const fatal = adb('logcat', '-d', '-b', 'crash').toString().split('\n').filter((l) => l.includes('FATAL')).length;
-  console.log(`\n== ${name} | pid ${pid || 'NONE'} | fatal ${fatal} | ${nodes().map((e) => e.text).join(' ¦ ').slice(0, 900)}`);
+  console.log(`\n== ${name} | pid ${pid || 'NONE'} | fatal ${fatal} | ${nodes().map((e) => e.text).join(' ¦ ').slice(0, 900)}\n   ${Math.round((Date.now() - t0) / 1000)}s colours ${colours}`);
 }
 async function tap(re, wait = 2500) {
   for (let i = 0; i < 3; i++) {
@@ -40,6 +50,7 @@ const dismissHints = async () => { for (let i = 0; i < 6; i++) { const e = nodes
 const back = async () => { sh('input keyevent 4'); await sleep(1500); };
 const menu = async (re) => { await tap(/^Menu$/); return tap(re, 4000); };
 
+sh('wm size 720x1440; wm density 320');
 console.log(adb('install', '-r', apk).toString());
 for (const s of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) sh(`settings put global ${s} 0`);
 sh(`pm grant ${PKG} android.permission.ACCESS_FINE_LOCATION; pm grant ${PKG} android.permission.ACCESS_COARSE_LOCATION; pm grant ${PKG} android.permission.CAMERA`);
@@ -48,12 +59,10 @@ fix(); const t = setInterval(fix, 4000);
 adb('logcat', '-c');
 await start(30000); await look('first-start');
 await dismissHints(); await look('hints-gone');
-await tap(/^I visited$/); await look('visited');
-await dismissHints();
-await tap(/Test library one/); await look('details');
+await tap(/^You're at Test library one/); await look('details');
 await tap(/Add a past visit/); await look('date-picker');
 await tap(/^OK$/i); await look('past-visit-added');
-await tap(/^Close$/); await dismissHints();
+await tap(/^I visited/); await look('visited'); await tap(/^Close$/); await dismissHints();
 await menu(/^Nearby libraries$/); await look('nearby');
 await tap(/^Test library two/, 4000); await look('library-two-on-map');
 await tap(/^I visited$/); await look('visit-two-from-far');

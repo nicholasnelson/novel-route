@@ -73,6 +73,7 @@ jobs:
           timeout 240 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
       - name: Drive the app
         run: |
+          command -v convert || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick > /dev/null; }
           nohup node r8-measure/server.mjs > server.log 2>&1 &
           PATH="$ANDROID_HOME/platform-tools:$PATH" node r8-measure/drive.mjs apps/mobile/android/app/build/outputs/apk/release/app-release.apk
       - name: What the stand-in server received
