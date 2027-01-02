@@ -20,7 +20,7 @@ export const HINT_NAMES = ['location_explained', 'tap_library', 'doors', 'menu',
  * columns (Analytics Engine allows 20 blobs and 19 are taken): `screen` is the page, `source` where
  * the visitor came from, `result` the outcome. Never a URL, query, referrer address or position.
  */
-export const WEB_PAGES = ['home', 'map', 'app', 'privacy', 'other'] as const;
+export const WEB_PAGES = ['home', 'map', 'privacy', 'other'] as const;
 export const WEB_REFERRERS = ['none', 'internal', 'search', 'social', 'other'] as const;
 
 /** Each event's text properties and their allowed values. */
@@ -57,7 +57,7 @@ const TEXT = {
   web_library_opened: { from: ['map', 'list'] },
   web_directions: {},
   web_street_library_page: {},
-  /** A link to the app page or to Google Play, and the page it was on. */
+  /** A link to the app on Google Play, and the page it was on. */
   web_get_app: { screen: WEB_PAGES },
   /** Once a day, on the first open: return stats worked out on the phone (docs/analytics.md A3b). */
   day_start: { sinceInstall: DAY_BUCKETS, sinceLast: ['first', ...DAY_BUCKETS] },

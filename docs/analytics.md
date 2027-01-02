@@ -136,17 +136,21 @@ to get the app.
 
 | Event | Props (column) |
 |---|---|
-| `web_page` | `screen` (blob7): `home`, `map`, `app`, `privacy`, `other`; `source` (blob11): `none`, `internal`, `search`, `social`, `other` |
+| `web_page` | `screen` (blob7): `home`, `map`, `privacy`, `other`; `source` (blob11): `none`, `internal`, `search`, `social`, `other` |
 | `web_map_ready` | (libraries drawn on the map) |
 | `web_locate` | `result` (blob10): `granted`, `denied`, `error` |
 | `web_library_opened` | `from` (blob8): `map`, `list` |
 | `web_directions`, `web_street_library_page` | |
-| `web_get_app` | `screen` (blob7): the page the link was on. `app` is a tap through to Google Play; other pages link to `/app` |
+| `web_get_app` | `screen` (blob7): the page whose link to Google Play was tapped |
 
 The closed test's sign-up page (`/testing`) was removed in January 2027 and redirects to the home
 page. Data from before then also has `web_page` with `screen` = `testing`, and `web_testing` events
-with its sign-up steps in `result` (blob10). Until then, `web_get_app` from `app` meant a tap
-through to that page.
+with its sign-up steps in `result` (blob10).
+
+The app's own page (`/app`) was removed in January 2027 too, and redirects to Google Play (those
+visits aren't counted). Before then `web_page` also has `screen` = `app`, `web_get_app` from other
+pages meant a tap through to `/app`, and only `web_get_app` from `app` meant one through to Google
+Play (or, before the app was there, to `/testing`).
 
 ```sql
 -- Website: events per day, last 14 days
@@ -154,12 +158,12 @@ SELECT toStartOfDay(timestamp) AS day, blob1 AS event, blob7 AS page, count() AS
 FROM novel_route_events WHERE blob4 = 'web' AND timestamp > NOW() - INTERVAL '14' DAY
 GROUP BY day, event, page ORDER BY day, event;
 
--- Getting the app, last 30 days: visits that saw the app page, and that tapped through to Google Play
-SELECT blob1 AS event, count(DISTINCT blob2) AS visits
+-- Getting the app, last 30 days: visits to each page, and those that tapped through to Google Play
+SELECT blob7 AS page, blob1 AS event, count(DISTINCT blob2) AS visits
 FROM novel_route_events
 WHERE blob4 = 'web' AND timestamp > NOW() - INTERVAL '30' DAY
-  AND blob1 IN ('web_page', 'web_get_app') AND blob7 = 'app'
-GROUP BY event ORDER BY visits DESC;
+  AND blob1 IN ('web_page', 'web_get_app')
+GROUP BY page, event ORDER BY page, visits DESC;
 
 -- Web map: visits, maps drawn, located, libraries opened, directions
 SELECT blob1 AS event, count() AS times, count(DISTINCT blob2) AS visits

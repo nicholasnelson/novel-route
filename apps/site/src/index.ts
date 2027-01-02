@@ -1,7 +1,7 @@
 /**
  * novelroute.app: static site (public/) served by Workers static assets.
- * The script sends www.novelroute.app to the bare domain and retired pages to the home page, and
- * adds security headers.
+ * The script sends www.novelroute.app to the bare domain and retired pages to where they live now,
+ * and adds security headers.
  */
 interface Env {
   ASSETS: Fetcher;
@@ -20,7 +20,7 @@ interface Env {
  * its tile and style hosts (docs.mapbox.com, "CSP directives"). Inline styles stay allowed: Mapbox
  * GL sets them.
  */
-export const CONTENT_SECURITY_POLICY = [
+const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
@@ -51,7 +51,8 @@ export default {
       url.hostname = 'novelroute.app';
       return Response.redirect(url.toString(), 301);
     }
-    if (isRetiredPage(url.pathname)) return Response.redirect('https://novelroute.app/', 301);
+    const moved = retiredPage(url.pathname);
+    if (moved) return Response.redirect(moved.to, moved.status);
     const asset = await env.ASSETS.fetch(request);
     let response = new Response(asset.body, asset);
     if (isMapPage(url.pathname) && response.ok && response.headers.get('Content-Type')?.startsWith('text/html')) {
@@ -62,12 +63,19 @@ export default {
   },
 };
 
+const GOOGLE_PLAY = 'https://play.google.com/store/apps/details?id=app.novelroute';
+
 /**
- * The closed test's sign-up page, removed when the app reached Google Play. Its address was shared
- * publicly (social posts, messages), so it keeps leading somewhere.
+ * Pages removed since their addresses were shared publicly (social posts, messages), and where they
+ * lead now: the closed test's sign-up page to the home page, and the app's page to Google Play. The
+ * second is temporary (302), as browsers keep a 301 for good and the app may get a page again, say
+ * for iPhone.
  */
-function isRetiredPage(pathname: string): boolean {
-  return pathname === '/testing' || pathname === '/testing/' || pathname === '/testing.html';
+function retiredPage(pathname: string): { to: string; status: 301 | 302 } | null {
+  const page = pathname.replace(/\/$/, '').replace(/\.html$/, '');
+  if (page === '/testing') return { to: 'https://novelroute.app/', status: 301 };
+  if (page === '/app') return { to: GOOGLE_PLAY, status: 302 };
+  return null;
 }
 
 /** The web map's page (served at /map; /map.html redirects there). */

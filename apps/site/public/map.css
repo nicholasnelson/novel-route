@@ -4,8 +4,6 @@
 .map-page {
   height: 100vh;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 
@@ -17,6 +15,12 @@
 
 .map-header .wrap {
   max-width: none;
+  flex-wrap: nowrap;
+  padding: 0 12px;
+}
+
+.map-header .play-badge img {
+  height: 36px;
 }
 
 .map-main {

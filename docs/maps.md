@@ -79,6 +79,10 @@ Added 2026-12-08: a browser map with every library, the visitor's position (only
 - **Token:** a separate public token for the web, scopes as the app's, with a **URL restriction** to `novelroute.app` and `localhost:8787`. It's the site Worker's `MAPBOX_TOKEN` secret (`cd apps/site && npx wrangler secret put MAPBOX_TOKEN`; `apps/site/.dev.vars` for `wrangler dev`), put into the page's `<meta name="mapbox-token">` by `apps/site/src/index.ts`. Without it the page says the map can't be shown.
 - **Cost:** billed per map load (each page view; panning is free). 50,000 a month free, then $5 per 1,000 (Mapbox pricing, Dec 2026), separate from the app's 25k MAU. Optional performance telemetry is off (`performanceMetricsCollection: false`).
 
+## The map picture on the home page
+
+Added 2027-01-02. A still picture, not a live map: nothing loads from Mapbox until someone opens `/map`, so the home page costs no map loads. It's drawn by `marketing/home-map/build_home_map.py` from OpenStreetMap's streets and our own library positions, because Mapbox's product terms don't allow its maps to be stored as a picture on a website. OpenStreetMap's credit is in the home page's footer. Run the script again to change the place or the colours.
+
 ## Route planning (post-v1)
 
 "I want to walk to these libraries — what order should I go in?"
