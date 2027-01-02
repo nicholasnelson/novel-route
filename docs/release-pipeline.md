@@ -98,6 +98,59 @@ as in step 6.
   promotion uses the Play Developer API.
 - Never commit a key file. `.gitignore` blocks the usual names.
 
+## Code optimisation (R8)
+
+Release builds run R8, Android's code shrinker, renamer and optimiser.
+`app.json` turns on shrinking (`enableMinifyInReleaseBuilds`), and since 1.8.2
+`plugins/withR8Optimisation.js` turns on the optimising step, which Expo's
+template leaves off: it uses Android's old rules file, `proguard-android.txt`,
+which contains `-dontoptimize`. From 15 February 2027 Google Play wants at
+least 25% each for shrinking, obfuscation and optimisation from apps with more
+than 10 MB of DEX
+([product requirements](https://support.google.com/googleplay/android-developer/answer/18852573)).
+Play Console > App bundle explorer shows the figures for each build.
+
+Measured on the same code, 2027-01-02:
+
+| | DEX | Optimised | Shrunk | Obfuscated |
+| --- | --- | --- | --- | --- |
+| Without the plugin (1.8.1 and before) | 12.3 MB | 0% | 79% | 79% |
+| With it | 8.8 MB | 64% | 64% | 64% |
+
+The last two percentages fall because the code that's left is smaller, while
+the code the libraries' keep rules protect stays the same size.
+
+- The plugin edits `android/app/build.gradle` during prebuild. It stops the
+  build if Expo's template no longer names a rules file it knows, and its test
+  runs it on the template in the installed `expo` package, so an Expo upgrade
+  that changes the template fails CI first.
+- Android Gradle plugin 9 drops the old file. Once Expo's template uses
+  `proguard-android-optimize.txt` itself, the plugin does nothing and can be
+  deleted.
+- R8 can remove or change code that is only reached by name, from native code
+  or from JavaScript. That shows up only in a release build, and CI builds
+  none. **After a change to R8 settings, or an Expo, React Native or Mapbox
+  upgrade, run this on a phone with the internal testing build:**
+
+  1. Install it over the version before, open it, then close it fully and open
+     it again. Visits from before are still there.
+  2. Map: it draws, zooms and turns, groups split into markers, and tapping a
+     marker opens its card.
+  3. Location: allow it when asked; the dot appears and the map goes to it.
+  4. Mark a visit and change its date with the date picker. Close the app fully
+     and open it again: the visit is still there.
+  5. Plan a walk and start it: the route draws.
+  6. Add a missing library: the camera opens, and the email draft has the photo
+     and the place. Don't send it.
+  7. ••• menu: search for a town, Share, and Send feedback all open.
+  8. Turn on dark mode and turn the phone sideways.
+  9. Sentry (`novel-route-mobile`): no new crash for the version, and Play
+     Console > Android vitals is clear after a day.
+
+  The rating sheet shows once per install, on the first open after the third
+  visit, and Google may choose not to show it. So check that nothing breaks at
+  that point, not that it appears.
+
 ## Server and site
 
 The API (`apps/server`) and the website (`apps/site`) deploy themselves from

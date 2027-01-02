@@ -210,19 +210,63 @@ button.button {
   height: 50px;
 }
 
-/* Home */
+/* Home: the words on plain paper, and a map that runs off the page beside them (under them on
+   narrow screens), fading into the paper where they meet. Drawn by marketing/home-map. */
+.home-page {
+  position: relative;
+}
+
+.home-page .site-header,
+.home-text,
+.home-page .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
 .home {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 48px;
+  display: flex;
   align-items: center;
   padding-top: 24px;
-  padding-bottom: 24px;
+  padding-bottom: 64px;
+}
+
+.home-map {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 46%;
+  overflow: hidden;
+  --fade-x: linear-gradient(to right, transparent, #000 48%);
+  --fade-y: linear-gradient(to top, transparent 50px, #000 190px);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+}
+
+/* As big as the page, whatever part of it shows, so the map's place doesn't shift. */
+.home-map img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A breath of grain, as paper has: it hides the steps in the fade over flat water. */
+.home-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("images/grain.png");
 }
 
 /* One sentence to a line, whichever word is showing. */
 .home h1 {
-  font-size: clamp(2.6rem, 4.3vw, 3.5rem);
+  font-size: clamp(2.6rem, 4vw, 3.5rem);
   letter-spacing: -0.02em;
   margin-bottom: 32px;
 }
@@ -238,13 +282,6 @@ button.button {
   align-items: center;
   gap: 14px;
   margin: 0;
-}
-
-.phone {
-  width: auto;
-  height: clamp(480px, 70vh, 680px);
-  border: 1px solid var(--line);
-  border-radius: 32px;
 }
 
 /* The word that riffles through genres on load, like turning pages (web/spin.ts). */
@@ -299,9 +336,9 @@ button.button {
 
 @media (max-width: 960px) {
   .home {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
-    align-items: start;
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 0;
   }
 
   /* The longest line fills the width of a phone. */
@@ -310,15 +347,23 @@ button.button {
     margin-bottom: 24px;
   }
 
-  .phone {
-    width: min(280px, 100%);
-    height: auto;
-    margin: 0 auto;
-  }
-
   .home .button {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .home-map {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 340px;
+    margin: 8px -20px 0;
+    --fade-x: linear-gradient(#000, #000);
+    --fade-y: linear-gradient(to bottom, transparent, #000 90px, #000 calc(100% - 60px), transparent);
+  }
+
+  .home-map img {
+    width: 100%;
   }
 }
 

@@ -62,7 +62,7 @@ def banner(pill: str, address: str) -> Image.Image:
 
     # The map, as a phone-shaped card running off the bottom edge.
     card_w = 330 * S
-    map_img = Image.open(ROOT / 'apps/site/public/images/map.webp').convert('RGB')
+    map_img = Image.open(HERE / 'map.webp').convert('RGB')
     map_img = map_img.resize((card_w, round(map_img.height * card_w / map_img.width)), Image.LANCZOS)
     cx, cy = W - card_w - 80 * S, 56 * S
     card_h = H - cy + 40 * S
