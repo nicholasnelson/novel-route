@@ -84,11 +84,8 @@ async function measure(port) {
 }
 const V = '/map#view=14/-34.884/138.597';
 await run('after', null, 8801, [
-  ['home', '/', ['phone', 'desktop'], all],
-  ['home', '/', ['small', 'tablet', 'wide', 'laptop', 'short', 'low'], ['light'], { full: true }],
-  ['homemotion', '/', ['desktop'], ['light'], { motion: true, click: true }],
-  ['map', V, ['phone', 'desktop'], ['light'], { map: true }],
-  ['404', '/nope', ['phone'], ['dark']],
+  ['home', '/', ['phone', 'desktop', 'small', 'tablet'], ['light']],
+  ['privacyend', '/privacy', ['phone'], ['light'], { full: true }],
 ]);
 { // tapping the map, and the headline's link order for keyboards
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
