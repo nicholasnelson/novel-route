@@ -63,18 +63,30 @@ async function run(label, ref, port, pages) {
     }
     await ctx.close();
   }
+  await measure(port);
   process.kill(-server.pid);
 }
 const all = ['light', 'dark'];
+async function measure(port) {
+  const page = await browser.newPage();
+  for (const font of ['P052', 'Noto Serif', 'Gelasio', 'Liberation Serif']) for (const w of [320, 360, 390, 430, 768, 961, 1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.addStyleTag({ content: `:root{--serif:"${font}"!important}` });
+    log.push(`measure ${font} ${w}: ` + await page.evaluate(() => {
+      const h = document.querySelector('h1'), col = h.parentElement.getBoundingClientRect().width, fs = parseFloat(getComputedStyle(h).fontSize);
+      const t = document.querySelector('.spin-text'); t.textContent = 'adventure.';
+      const ws = [...h.querySelectorAll('.line')].map((l) => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; });
+      return `col ${col.toFixed(0)} font ${fs.toFixed(1)} lines ${ws.map((x) => x.toFixed(0) + ' (' + (x / fs).toFixed(2) + 'em)').join(', ')}`;
+    }));
+  }
+  await page.close();
+}
 const V = '/map#view=14/-34.884/138.597';
 await run('after', null, 8801, [
   ['home', '/', ['phone', 'desktop'], all, { full: true }],
   ['home', '/', ['small', 'tablet'], ['light'], { full: true }],
-  ['homemotion', '/', ['desktop', 'small'], ['light'], { motion: true, click: true }],
-  ['map', V, ['phone', 'desktop'], all, { map: true }],
-  ['mapsmall', V, ['small'], ['light'], { map: true, click: true }],
-  ['privacy', '/privacy', ['phone', 'desktop'], all],
-  ['404', '/nope', ['phone', 'desktop'], ['light']],
 ]);
 await browser.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));
