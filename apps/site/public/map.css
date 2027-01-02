@@ -19,9 +19,8 @@
   padding: 0 12px;
 }
 
-.map-header .button {
-  padding: 6px 14px;
-  font-size: 0.9rem;
+.map-header .play-badge img {
+  height: 36px;
 }
 
 .map-main {
@@ -227,11 +226,6 @@
 
   .panel-toggle {
     display: block;
-  }
-
-  .map-header .button {
-    padding: 5px 10px;
-    font-size: 0.85rem;
   }
 
   .map-panel.folded .panel-body {

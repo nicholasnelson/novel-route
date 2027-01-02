@@ -169,7 +169,7 @@ p {
   display: inline-block;
   padding: 12px 20px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--button);
   color: var(--button-ink);
   font-size: 1rem;
@@ -199,6 +199,17 @@ button.button {
   background: var(--paper-deep);
 }
 
+/* Google's own badge, unchanged (partnermarketinghub.withgoogle.com, "Lockups, icons, & badges").
+   Its rules: at least 28px high, and a quarter of its height kept clear on every side. */
+.play-badge {
+  flex: none;
+}
+
+.play-badge img {
+  width: auto;
+  height: 50px;
+}
+
 /* Home */
 .home {
   display: grid;
@@ -225,7 +236,7 @@ button.button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
 }
 
@@ -295,7 +306,7 @@ button.button {
 
   /* The longest line fills the width of a phone. */
   .home h1 {
-    font-size: min((100vw - 40px) / 12.2, 3.5rem);
+    font-size: min((100vw - 40px) / 12.85, 3.5rem);
     margin-bottom: 24px;
   }
 
