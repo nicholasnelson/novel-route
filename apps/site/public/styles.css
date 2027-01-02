@@ -209,24 +209,16 @@ button.button {
   padding-bottom: 24px;
 }
 
+/* One sentence to a line, whichever word is showing. */
 .home h1 {
-  font-size: clamp(2.6rem, 6vw, 4.6rem);
-  line-height: 1.06;
+  font-size: clamp(2.6rem, 4.3vw, 3.5rem);
   letter-spacing: -0.02em;
-  margin-bottom: 0.4em;
-}
-
-/* The changing word has a line of its own, so the headline never reflows. */
-.home h1 .line,
-.home h1 .word {
-  display: block;
-}
-
-.lede {
-  color: var(--ink-soft);
-  font-size: 1.2rem;
   margin-bottom: 32px;
-  text-wrap: balance;
+}
+
+.home h1 .line {
+  display: block;
+  white-space: nowrap;
 }
 
 .cta {
@@ -294,16 +286,17 @@ button.button {
   white-space: nowrap;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 960px) {
   .home {
     grid-template-columns: minmax(0, 1fr);
     gap: 56px;
     align-items: start;
   }
 
-  /* "Street libraries" fits on one line, down to the narrowest phones. */
+  /* The longest line fills the width of a phone. */
   .home h1 {
-    font-size: clamp(2rem, 10.6vw, 3.4rem);
+    font-size: min((100vw - 40px) / 12.2, 3.5rem);
+    margin-bottom: 24px;
   }
 
   .phone {
