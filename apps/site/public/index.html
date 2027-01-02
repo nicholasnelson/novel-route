@@ -23,7 +23,7 @@
   <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="home-page">
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/">
@@ -34,20 +34,29 @@
   </header>
 
   <main class="wrap home">
-    <div>
+    <div class="home-text">
       <h1><span class="line">Street libraries near you.</span> <span class="line">Find your next <span class="word"><span class="spin" id="spin"><span class="spin-text">read.</span></span></span></span></h1>
       <p class="cta">
         <a class="button" href="/map">Open the map</a>
         <a class="play-badge" href="https://play.google.com/store/apps/details?id=app.novelroute"><img src="images/google-play-badge.svg" alt="Get it on Google Play" width="169" height="50"></a>
       </p>
     </div>
-    <img class="phone" src="images/map.webp" width="540" height="1160"
-         alt="The Novel Route app's map of Prospect in Adelaide, with street libraries marked and a card pointing to the nearest one.">
+    <!-- A second, bigger way to the map for mouse and touch; the button above is the one that's announced. -->
+    <a class="home-map" href="/map" tabindex="-1" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/home-map-tall-dark.webp">
+        <source media="(max-width: 600px)" srcset="images/home-map-tall-light.webp">
+        <source media="(prefers-color-scheme: dark)" sizes="max(100vw, 160vh)"
+                srcset="images/home-map-wide-dark-1600.webp 1600w, images/home-map-wide-dark-2400.webp 2400w">
+        <img src="images/home-map-wide-light-1600.webp" sizes="max(100vw, 160vh)" alt=""
+             srcset="images/home-map-wide-light-1600.webp 1600w, images/home-map-wide-light-2400.webp 2400w">
+      </picture>
+    </a>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a> (not affiliated)</p>
+      <p>Library details from <a href="https://streetlibrary.org.au/">Street Library Australia</a> (not affiliated). Map data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
       <nav>
         <a href="/privacy">Privacy</a>
         <a href="https://github.com/nicholasnelson/novel-route">GitHub</a>
