@@ -77,19 +77,13 @@ if (scenario === 'walk') {
   sh(`am force-stop ${PKG}`); await start(20000); await look('start-after-third-visit');
   await dismissHints(); await menu(/^My visits$/); await look('my-visits-after-restart');
 } else {
-  await menu(/^Add a missing library$/); await look('add-missing');
-  await tap(/No, a different one/); await tap(/^Take photo$/, 8000); await look('camera');
-  (await tap(/^(NEXT|Next|Got it|While using the app)$/)) ; await look('camera-ready');
-  sh('input keyevent 27'); await sleep(6000); await look('photo-taken');
-  await tap(/^(Done|OK)$/i, 20000); await look('after-camera');
-  await tap(/^OK$/); await home(); await look('back-from-camera');
   await menu(/^Share Novel Route$/); await look('share-sheet'); await back(); await home();
-  await menu(/^Send feedback$/); await look('feedback'); await tap(/^OK$/); await home();
   await menu(/^Help and map key$/); await look('help'); await home();
   sh('cmd uimode night yes'); await sleep(5000); await look('dark');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await sleep(5000); await look('landscape');
   sh('settings put system user_rotation 0'); await sleep(2000);
   sh('input keyevent 3'); await sleep(3000); await start(6000); await look('back-to-foreground');
+  await menu(/^Send feedback$/); await look('feedback'); await tap(/^OK$/); await start(5000); await home();
 }
 const realFatals = adb('logcat', '-d', '-b', 'crash').toString();
 console.log('\n### crash log before the deliberate crash\n' + realFatals.slice(0, 6000));

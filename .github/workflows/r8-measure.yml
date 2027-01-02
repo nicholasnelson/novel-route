@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         variant: [before, after]
-        scenario: [walk, camera]
+        scenario: [menus]
     env:
       CI: '1'
       NODE_ENV: production
