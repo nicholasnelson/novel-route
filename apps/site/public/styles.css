@@ -1,15 +1,15 @@
 :root {
-  --paper: #fcfbf8;
-  --paper-deep: #f3f0e8;
-  --ink: #1d1c19;
-  --ink-soft: #625e55;
-  --line: #e8e4da;
+  --paper: #f7f3ea;
+  --paper-deep: #efe8d8;
+  --ink: #23211c;
+  --ink-soft: #5d584e;
+  --line: #e2d9c6;
   --green: #1f8f3a;
   --button: #187a30;
   --button-hover: #126326;
   --button-ink: #ffffff;
-  --link: #176a2d;
-  --card: #ffffff;
+  --link: #1c6f33;
+  --card: #fffdf8;
   --serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
@@ -17,17 +17,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131513;
-    --paper-deep: #1e211e;
-    --ink: #eeebe3;
-    --ink-soft: #a8a498;
-    --line: #2b2f2b;
-    --green: #4cc06d;
-    --button: #4cc06d;
-    --button-hover: #6bd088;
-    --button-ink: #0c120d;
+    --paper: #171a17;
+    --paper-deep: #1f231f;
+    --ink: #ece8de;
+    --ink-soft: #aaa597;
+    --line: #2f342e;
+    --green: #35a853;
+    --button: #35a853;
+    --button-hover: #4cba69;
+    --button-ink: #0f1410;
     --link: #7fd197;
-    --card: #1a1d1a;
+    --card: #1c201c;
     color-scheme: dark;
   }
 }
