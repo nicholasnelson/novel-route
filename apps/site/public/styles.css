@@ -141,14 +141,10 @@ p {
   font-size: 0.9rem;
 }
 
-.site-footer p {
-  margin: 0;
-  text-wrap: balance;
-}
-
 .site-footer nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 4px 24px;
 }
 
 .site-footer a {
@@ -221,6 +217,11 @@ button.button {
 .home-page .site-footer {
   position: relative;
   z-index: 1;
+}
+
+/* Under the map, as its credit is among the links. */
+.home-page .site-footer nav {
+  margin-left: auto;
 }
 
 .home {
@@ -350,6 +351,11 @@ button.button {
   .home .button {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .home-page .site-footer nav {
+    margin-left: 0;
+    gap: 4px 20px;
   }
 
   .home-map {
