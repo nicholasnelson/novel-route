@@ -1,0 +1,17 @@
+/ 200  text/html
+/map 200  text/html
+/app 302 https://play.google.com/store/apps/details?id=app.novelroute 
+/app.html 302 https://play.google.com/store/apps/details?id=app.novelroute 
+/testing 301 https://novelroute.app/ 
+/privacy 200  text/html
+/nope 404  text/html
+/sitemap.xml 200  application/xml
+/images/google-play-badge.svg 200  image/svg+xml
+api /v1/config 200 85 chars
+api /v1/snapshot 200 865947 chars
+home 1440: badge -> https://play.google.com/store/apps/details?id=app.novelroute; images broken: 0; overflow 0
+home 390: badge -> https://play.google.com/store/apps/details?id=app.novelroute; images broken: 0; overflow 0
+map 1440: badge -> https://play.google.com/store/apps/details?id=app.novelroute; images broken: 0; overflow 0
+map 1440: 10 in the list; status ""
+map 390: badge -> https://play.google.com/store/apps/details?id=app.novelroute; images broken: 0; overflow 0
+map 390: 10 in the list; status ""
